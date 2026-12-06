@@ -15,6 +15,16 @@ const CB_TEXTOS = array(
 	'cb_arch'    => array( 'Título de las sugerencias (secciones y ficha)', 'Sugerencias' ),
 	'cb_ficha'   => array( 'Texto del acceso a la ficha de requerimiento', 'Solicitar mi ficha de requerimiento' ),
 	'cb_campo'   => array( 'Texto del campo de escritura', 'Escribe tu pregunta…' ),
+	'cb_hola'    => array( 'Respuesta a un saludo (hola, buenas…)', '¡Hola! ¿En qué te puedo ayudar? Puedo buscar un documento, orientarte con tu ficha de requerimiento o darte el horario y el contacto.' ),
+	'cb_quien'   => array( 'Respuesta a «¿quién eres?»', 'Soy el asistente virtual de la Secretaría General de la Uleam. Te ayudo a encontrar actas, resoluciones y otros documentos, a solicitar tu ficha de requerimiento y a consultar horario, contacto y sistemas.' ),
+	'cb_ayuda'   => array( 'Respuesta a «¿qué puedes hacer?» o «ayuda»', 'Puedo ayudarte a: buscar documentos (actas, resoluciones…), saber cuánto cuestan los certificados y cómo solicitarlos, ver el horario y el contacto, y ubicar al personal y los sistemas de la Secretaría. Escríbeme con tus palabras.' ),
+	'cb_donde'   => array( 'Respuesta a «¿dónde busco esto?» cuando no se entiende qué', 'Cuéntame qué buscas y te llevo directo: ¿un documento (acta, resolución…), la ficha de requerimiento, un sistema o los datos de contacto? También puedes usar el buscador de la parte de arriba.' ),
+	'cb_gracias' => array( 'Respuesta a un agradecimiento', '¡Con gusto! Si necesitas algo más, aquí estoy.' ),
+	'cb_adios'   => array( 'Respuesta a una despedida', '¡Hasta pronto! Aquí estaré cuando me necesites.' ),
+	'cb_arch'    => array( 'Mensaje antes de los archivos encontrados', 'Encontré estos documentos. Puedes verlos o descargarlos aquí mismo:' ),
+	'cb_arch_n'  => array( 'Mensaje si hay más de 5 archivos ({n} = total)', 'Encontré {n} documentos. Te muestro los 5 más cercanos; puedes ver todos los resultados o afinar con el año o el tipo (acta, resolución).' ),
+	'cb_sin_arch' => array( 'Mensaje si no se encontró el archivo pedido', 'No encontré un archivo con esos datos. Prueba con otro año, con el nombre del órgano (por ejemplo «Consejo de Postgrado») o revisa todos los documentos.' ),
+	'cb_limite'  => array( 'Mensaje si se escribe demasiado rápido', 'Estás escribiendo muy rápido. Espera unos segundos y sigue, por favor.' ),
 );
 
 // Gestos del avatar flotante: cada uno se ve en un momento del chat. Las imágenes se cambian en Personalizar → Asistente.
@@ -147,21 +157,56 @@ function cb_agente( $msg, $hist ) {
 	return null;
 }
 
+// Respuesta con los archivos que coinciden (hasta 5, con Ver y Descargar); null si no hay ninguno.
+function cb_resp_archivos( $msg ) {
+	$a = uleam_buscar_archivos( $msg, array( 'max' => 5 ) );
+	if ( ! $a['total'] ) return null;
+	$filas = array_map( fn( $f ) => array( 't' => $f['ti'], 'u' => esc_url_raw( $f['u'] ), 'e' => $f['e'], 'et' => $f['et'], 'g' => $f['g'] ), $a['filas'] );
+	return array( 'reply' => esc_html( $a['total'] > 5 ? str_replace( '{n}', $a['total'], cb_txt( 'cb_arch_n' ) ) : cb_txt( 'cb_arch' ) ), 'docs' => $filas, 'links' => $a['total'] > 5 ? array( array( 't' => 'Ver los ' . $a['total'] . ' resultados', 'u' => home_url( '/?s=' . rawurlencode( $msg ) ) ) ) : array(), 'docs_txt' => '' );
+}
+
+// Cupo por ventana fija: la caducidad se fija al primer mensaje y no se alarga con cada uno (así no se bloquea a quien conversa sin parar).
+function cb_cupo( $k, $max, $seg = 60 ) {
+	$d     = get_transient( $k );
+	$ahora = time();
+	if ( ! is_array( $d ) || $d[1] <= $ahora ) $d = array( 0, $ahora + $seg );
+	if ( $d[0] >= $max ) return false;
+	set_transient( $k, array( $d[0] + 1, $d[1] ), max( 1, $d[1] - $ahora ) );
+	return true;
+}
+
 function cb_responder( WP_REST_Request $r ) {
 	$msg = mb_substr( sanitize_textarea_field( (string) $r->get_param( 'message' ) ), 0, 500 );
 	if ( '' === $msg ) return new WP_Error( 'cb_vacio', cb_txt( 'cb_error' ), array( 'status' => 400 ) );
-	// Límite por IP (20 mensajes/min) para que nadie sature el buscador ni gaste la cuota del agente.
-	$k = 'cb_rl_' . md5( uleam_ip() );
-	$n = (int) get_transient( $k );
-	if ( $n >= 20 ) return new WP_Error( 'cb_limite', 'Demasiados mensajes, espera un momento.', array( 'status' => 429 ) );
-	set_transient( $k, $n + 1, MINUTE_IN_SECONDS );
+	// Límite por IP (60/min) y total (600/min): conversar con calma no bloquea, pero nadie satura el buscador ni la cuota del agente.
+	if ( ! cb_cupo( 'cb_rl_' . md5( uleam_ip() ), 60 ) || ! cb_cupo( 'cb_rl_total', 600 ) ) return new WP_Error( 'cb_limite', cb_txt( 'cb_limite' ), array( 'status' => 429 ) );
+	if ( $int = cb_intencion( $msg ) ) { // saludo, quién eres, ayuda, dónde busco, gracias, adiós: respuesta directa, sin buscar
+		return array( 'reply' => esc_html( cb_txt( 'cb_' . $int ) ), 'docs' => array(), 'links' => 'donde' === $int ? cb_atajos() : array(), 'docs_txt' => '', 'fin' => in_array( $int, array( 'gracias', 'adios' ), true ) );
+	}
+	if ( ! preg_match( '/certific/', cb_norm( $msg ) ) && uleam_arch_pide( $msg ) ) { // pide un archivo (acta, resolución, año…): se responde con los documentos para ver y descargar
+		if ( $r = cb_resp_archivos( $msg ) ) return $r;
+		if ( ! cb_intencion( $msg ) && uleam_arch_consulta( $msg )['pal'] ) {
+			return array( 'reply' => esc_html( cb_txt( 'cb_sin_arch' ) ), 'docs' => array(), 'links' => array( array( 't' => 'Documentos: actas y resoluciones', 'u' => esc_url_raw( cb_url_con( 'consejo' ) ) ) ), 'docs_txt' => '' );
+		}
+	}
 	$hist = array_slice( array_map( fn( $h ) => array( 'role' => 'bot' === ( $h['role'] ?? '' ) ? 'assistant' : 'user', 'content' => mb_substr( sanitize_text_field( $h['content'] ?? '' ), 0, 500 ) ), (array) $r->get_param( 'history' ) ), -10 );
 	$faqs  = get_posts( array( 'post_type' => 'faq', 'numberposts' => -1, 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'ASC' ) ) );
 	$kw    = cb_palabras( $msg );
-	$resp  = cb_agente( $msg, $hist ) ?? cb_faq( $kw, $faqs );
-	$docs  = cb_docs( $kw );
+	$sab   = cb_saber_buscar( $msg ); // conocimiento del sitio: páginas, personal, horario, ficha, sistemas
+	$resp  = cb_agente( $msg, $hist ) ?? cb_faq( $kw, $faqs ) ?? ( $sab ? cb_saber_html( $sab[0], $msg ) : null );
+	if ( ! $resp && ( $r = cb_resp_archivos( $msg ) ) ) return $r; // ninguna respuesta del sitio: tal vez el título de un archivo
+	$docs  = array();
 	$enl   = cb_enlaces( $kw );
-	return array( 'reply' => $resp ?: esc_html( cb_txt( $docs ? 'cb_docs' : ( $enl ? 'cb_enlaces' : 'cb_nada' ) ) ), 'docs' => $docs, 'links' => $enl, 'docs_txt' => $resp && ( $docs || $enl ) ? esc_html( cb_txt( 'cb_docs' ) ) : '');
+	foreach ( $sab as $i => $e ) { // fuente de la respuesta primero; si ya hay enlace igual, no se repite
+		if ( ! in_array( $e['u'], array_column( $enl, 'u' ), true ) ) {
+			array_splice( $enl, $i, 0, array( array( 't' => $e['t'], 'u' => esc_url_raw( $e['u'] ) ) ) );
+		}
+	}
+	$enl   = array_slice( $enl, 0, 5 );
+	if ( ! $resp && ! $docs && ! $enl ) { // no se entendió qué busca: «¿dónde busco esto?» o fuera de tema, con atajos a lo principal
+		return array( 'reply' => esc_html( cb_txt( cb_pide_donde( $msg ) || ! cb_saber_grupos( $msg ) ? 'cb_donde' : 'cb_nada' ) ), 'docs' => array(), 'links' => cb_atajos(), 'docs_txt' => '' );
+	}
+	return array( 'reply' => $resp ?: esc_html( cb_txt( $docs ? 'cb_docs' : 'cb_enlaces' ) ), 'docs' => $docs, 'links' => $enl, 'docs_txt' => $resp && ( $docs || $enl ) ? esc_html( cb_txt( 'cb_docs' ) ) : '');
 }
 
 add_action( 'wp_footer', function () {
@@ -174,7 +219,7 @@ add_action( 'wp_footer', function () {
 	}
 	$cab = get_theme_mod( 'cb_cabeza', get_theme_file_uri( CB_CABEZA ) );
 	?>
-<div class="cb" data-flecha="<?php echo esc_attr( uleam_icon( 'arrow-right' ) ); ?>" data-api="<?php echo esc_url( rest_url( 'uleam/v1/chat' ) ); ?>" data-error="<?php echo esc_attr( cb_txt( 'cb_error' ) ); ?>">
+<div class="cb" data-flecha="<?php echo esc_attr( uleam_icon( 'arrow-right' ) ); ?>" data-ver="<?php echo esc_attr( doc_txt( 'doc_ver' ) ); ?>" data-bajar="<?php echo esc_attr( doc_txt( 'doc_descargar' ) ); ?>" data-ico-ver="<?php echo esc_attr( uleam_icon( 'eye' ) ); ?>" data-ico-bajar="<?php echo esc_attr( uleam_icon( 'download' ) ); ?>" data-api="<?php echo esc_url( rest_url( 'uleam/v1/chat' ) ); ?>" data-error="<?php echo esc_attr( cb_txt( 'cb_error' ) ); ?>">
   <section class="cb-panel" id="cb-panel" role="dialog" aria-label="<?php echo esc_attr( cb_txt( 'cb_titulo' ) ); ?>" hidden>
     <header><span class="cb-av"><?php echo uleam_icon( 'message-circle' ); ?></span><b><?php echo esc_html( cb_txt( 'cb_titulo' ) ); ?></b><button type="button" class="cb-rec" aria-label="Reiniciar conversación" title="Reiniciar conversación"><?php echo uleam_icon( 'recargar' ); ?></button><button type="button" class="cb-x" aria-label="Cerrar chat"><?php echo uleam_icon( 'cerrar' ); ?></button></header>
     <div class="cb-msgs" aria-live="polite"><div class="cb-fila bot"><span class="cb-av2"><?php echo uleam_icon( 'message-circle' ); ?></span><div class="cb-m bot"><?php echo esc_html( cb_txt( 'cb_saludo' ) ); ?></div></div></div>

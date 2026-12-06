@@ -52,6 +52,25 @@
     });
     return ul;
   }
+  // Archivos encontrados: icono del formato, nombre, órgano · periodo y los botones Ver y Descargar (solo textContent: nada del servidor entra como HTML).
+  function archivos(lista) {
+    var ul = document.createElement('ul'); ul.className = 'cb-arch';
+    lista.forEach(function (d) {
+      var li = document.createElement('li'), ic = document.createElement('span'), t = document.createElement('span'), acc = document.createElement('span');
+      ic.className = 'arch'; ic.setAttribute('aria-hidden', 'true'); ic.dataset.ext = d.e || '';
+      t.className = 'cb-arch-t'; t.innerHTML = '<b></b><small></small>';
+      t.firstChild.textContent = d.t; t.lastChild.textContent = [d.et, d.g].filter(Boolean).join(' · ');
+      acc.className = 'cb-arch-acc';
+      [['btn pq', 'ver', 'ico-ver'], ['btn azul pq', 'bajar', 'ico-bajar']].forEach(function (b) {
+        var a = document.createElement('a'); a.className = b[0]; a.href = d.u; a.setAttribute('aria-label', cb.dataset[b[1]] + ': ' + d.t);
+        a.innerHTML = cb.dataset['ico' + (b[1] === 'ver' ? 'Ver' : 'Bajar')] + '<span></span>'; a.lastChild.textContent = cb.dataset[b[1]];
+        if (b[1] === 'ver') { a.target = '_blank'; a.rel = 'noopener'; } else a.setAttribute('download', '');
+        acc.appendChild(a);
+      });
+      li.appendChild(ic); li.appendChild(t); li.appendChild(acc); ul.appendChild(li);
+    });
+    return ul;
+  }
   // Bloque de sugerencias al final de la conversación: reemplaza al anterior y muestra hasta 4 que aún no se usaron.
   function sugerir() {
     var v = msgs.querySelector('.cb-ir'); if (v) v.remove();
@@ -103,17 +122,20 @@
     poner('yo', '', t);
     var esp = poner('bot', typing);
     gesto('pensando');
+    var mas = true; // «¿Te ayudo con algo más?» solo cuando aporta
     fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: t, history: hist }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); })
       .then(function (j) {
         esp.innerHTML = j.reply; // html del servidor, ya filtrado con kses
+        if (j.fin) mas = false;
         hist.push({ role: 'user', content: t }, { role: 'bot', content: esp.textContent });
-        var l = (j.docs || []).concat(j.links || []);
+        var rich = (j.docs || []).filter(function (d) { return d.e !== undefined; }), l = (j.docs || []).filter(function (d) { return d.e === undefined; }).concat(j.links || []);
+        if (rich.length) esp.appendChild(archivos(rich));
         if (l.length) esp.appendChild(enlaces(l));
         gesto('respondiendo', 2500);
       })
-      .catch(function (j) { esp.textContent = (j && j.message) || cb.dataset.error; gesto('error', 2500); })
-      .then(function () { setTimeout(function () { poner('bot', '', datos.dataset.mas); sugerir(); }, 500); });
+      .catch(function (j) { esp.textContent = (j && j.message) || cb.dataset.error; gesto('error', 2500); mas = false; })
+      .then(function () { setTimeout(function () { if (mas) poner('bot', '', datos.dataset.mas); sugerir(); }, 500); });
   });
   var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0], est = null;
   try {

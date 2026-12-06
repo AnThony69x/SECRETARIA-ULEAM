@@ -19,6 +19,9 @@ function uleam_hero( $titulo, $sub = '', $chips = array() ) {
 
 // Documentos que coinciden con la búsqueda: total y las primeras N filas (Personalizar), cada una con su etiqueta de sección.
 function uleam_buscar_docs( $q, $sec = '', $gr = '' ) {
+	if ( mb_strlen( $q ) >= 2 ) { // con texto: el mismo motor que usa el asistente (tildes, plurales, tipo, año, órgano, errores de letra)
+		return uleam_buscar_archivos( $q, array( 'sec' => $sec, 'gr' => $gr, 'max' => min( 500, max( 10, (int) get_theme_mod( 'uleam_bus_max', 50 ) ) ) ) );
+	}
 	$rows = mb_strlen( $q ) >= 2 || $sec || $gr ? doc_api( array( 'q' => $q, 'seccion' => $sec, 'grupo' => $gr ) ) : array();
 	$rows = is_wp_error( $rows ) ? array() : $rows;
 	// Con texto, doc_api busca en todo el sitio: aquí se aplican el apartado y el año elegidos.

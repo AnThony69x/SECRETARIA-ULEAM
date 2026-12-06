@@ -73,3 +73,16 @@ El administrador debe poder cambiar textos, datos, imágenes y enlaces sin tocar
   móvil y escritorio.
 - No hagas migraciones ni borrados en la base de datos sin autorización explícita; respalda el contenido antes de
   reemplazarlo.
+
+## Asistente, búsqueda de archivos y ficha (resumen; la regla general está en `../.claude/rules/asistente-y-busqueda.md`)
+- `inc/chatbot.php` (REST `uleam/v1/chat`, mensajes y límites), `inc/chatbot-saber.php` (índice de conocimiento: páginas, personal, horario,
+  ficha, sistemas; intenciones comunes), `inc/buscar-archivos.php` (motor de archivos y REST `uleam/v1/buscar`), `assets/js/buscar-vivo.js`.
+- Cambiar el constructor del índice → subir `cb_saber_vN`; cambiar el índice de archivos → `uleam_arch_vN`. Los archivos se muestran con Ver y Descargar.
+- Ficha (`inc/ficha*.php`): tipo de solicitante y razón (preguntas cerradas), cantidad por documento (1 a 20, `FICHA_MAX_CANT`), exenciones por tipo y
+  razón (Personalizar → Ficha de requerimiento; `ficha_valor()` es la única regla de cobro y el servidor recalcula siempre), flujo de pago a
+  Financiero con copia (solo instrucciones: la web no envía correos).
+- Administración tipo Vinculación: `inc/rol.php`, `iconos.php`, `colores*.php`, `editor*.php`, `patrones.php`, `pagina-banner.php`, `personalizar.php`.
+  Los bloques de documentos muestran la lista real y una barra "Agregar contenido" (`assets/admin/bloques.js`).
+- Modal de sistemas: solo la tarjeta de Accesos rápidos lo abre (`assets/js/sistemas.js`); el menú lleva a la página.
+- Pendiente de comprobar en wp-admin: editor en todas las páginas, rol "Editor de la dirección" con usuario de prueba, `security-auditor`.
+
