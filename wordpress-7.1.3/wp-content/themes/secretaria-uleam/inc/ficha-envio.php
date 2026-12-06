@@ -68,20 +68,31 @@ function ficha_validar( $p ) {
 	if ( ! isset( $e['ingreso'], $e['egreso'] ) && (int) $d['egreso'] < (int) $d['ingreso'] ) {
 		$e['egreso'] = 'El año de egreso no puede ser anterior al de ingreso.';
 	}
-	$lista = ficha_docs();
-	$docs  = array();
+	$tp = sanitize_key( wp_unslash( $p['tipo'] ?? '' ) );
+	$rz = sanitize_key( wp_unslash( $p['razon'] ?? '' ) );
+	if ( ! isset( FICHA_TIPOS[ $tp ] ) ) {
+		$e['tipo'] = 'Elige quién solicita.';
+	}
+	if ( ! isset( FICHA_RAZONES[ $rz ] ) ) {
+		$e['razon'] = 'Elige la razón del requerimiento.';
+	}
+	$d['tipo']  = isset( $e['tipo'] ) ? '' : $tp;
+	$d['razon'] = isset( $e['razon'] ) ? '' : $rz;
 	$claves = array();
-	foreach ( $lista as $d_ ) {
+	foreach ( ficha_docs() as $d_ ) {
 		$claves[ ficha_clave( $d_ ) ] = $d_;
 	}
+	$cn = (array) wp_unslash( $p['cant'] ?? array() );
+	$d['docs'] = $d['valores'] = $d['cantidades'] = array();
 	foreach ( (array) ( $p['docs'] ?? array() ) as $c ) { // solo valen las claves de documentos de la lista, nunca texto libre
-		if ( is_string( $c ) && isset( $claves[ $c ] ) ) {
-			$docs[ $c ] = $claves[ $c ];
+		if ( is_string( $c ) && isset( $claves[ $c ] ) && ! in_array( $claves[ $c ], $d['docs'], true ) ) {
+			$q = $cn[ $c ] ?? 1;
+			$d['docs'][]       = $claves[ $c ];
+			$d['valores'][]    = ficha_valor( $claves[ $c ], $tp, $rz ); // valor unitario vigente (reglas de tipo y razón), fijado en la solicitud
+			$d['cantidades'][] = is_scalar( $q ) ? max( 1, min( FICHA_MAX_CANT, (int) $q ) ) : 1;
 		}
 	}
-	$d['docs']    = array_values( $docs );
-	$d['valores'] = array_map( fn( $n ) => ficha_lineas()[ $n ], $d['docs'] ); // el valor vigente queda fijado en la solicitud
-	if ( ! $docs ) {
+	if ( ! $d['docs'] ) {
 		$e['docs'] = 'Marca al menos un documento.';
 	}
 	if ( empty( $p['acepto'] ) ) {
@@ -137,23 +148,40 @@ foreach ( array( 'admin_post_nopriv_uleam_ficha', 'admin_post_uleam_ficha', 'wp_
 	add_action( $h, 'ficha_enviar' );
 }
 
+// Documentos con su cantidad ("Nombre × 2"); las solicitudes anteriores, sin cantidad, valen 1.
+function ficha_docs_cant( $d ) {
+	$out = array();
+	foreach ( (array) ( $d['docs'] ?? array() ) as $i => $n ) {
+		$q     = (int) ( $d['cantidades'][ $i ] ?? 1 );
+		$out[] = $q > 1 ? "$n × $q" : $n;
+	}
+	return array_filter( array_merge( $out, array( ! empty( $d['otros'] ) ? 'Otros: ' . $d['otros'] : '' ) ) );
+}
+
 // Lista del administrador: número, solicitante, documentos y fecha.
-add_filter( 'manage_solicitud_posts_columns', fn() => array( 'cb' => '<input type="checkbox">', 'n' => 'No.', 'title' => 'Solicitante', 'docs' => 'Documentos', 'date' => 'Fecha' ) );
+add_filter( 'manage_solicitud_posts_columns', fn() => array( 'cb' => '<input type="checkbox">', 'n' => 'No.', 'title' => 'Solicitante', 'tipo' => 'Tipo / razón', 'docs' => 'Documentos', 'date' => 'Fecha' ) );
 add_action( 'manage_solicitud_posts_custom_column', function ( $col, $id ) {
 	$d = get_post_meta( $id, 'ficha_datos', true ) ?: array();
-	echo 'n' === $col ? esc_html( ficha_num( (int) get_post_meta( $id, 'ficha_n', true ) ) ) : esc_html( implode( ', ', array_filter( array_merge( $d['docs'] ?? array(), array( ! empty( $d['otros'] ) ? 'Otros: ' . $d['otros'] : '' ) ) ) ) );
+	if ( 'n' === $col ) {
+		echo esc_html( ficha_num( (int) get_post_meta( $id, 'ficha_n', true ) ) );
+	} elseif ( 'tipo' === $col ) {
+		echo esc_html( ( FICHA_TIPOS[ $d['tipo'] ?? '' ] ?? '—' ) . ' · ' . ( FICHA_RAZONES[ $d['razon'] ?? '' ] ?? '—' ) );
+	} else {
+		echo esc_html( implode( ', ', ficha_docs_cant( $d ) ) );
+	}
 }, 10, 2 );
 
 // Ficha completa de solo lectura dentro de cada solicitud.
 add_action( 'add_meta_boxes_solicitud', function () {
 	add_meta_box( 'ficha_datos', 'Datos de la solicitud', function ( $post ) {
 		$d = get_post_meta( $post->ID, 'ficha_datos', true ) ?: array();
-		$e = array( 'nombres' => 'Apellidos y nombres', 'cedula' => 'Cédula / pasaporte', 'facultad' => 'Facultad', 'carrera' => 'Carrera', 'ingreso' => 'Año de ingreso', 'egreso' => 'Año de egreso', 'otros' => 'Otros', 'detalle' => 'Detalle' );
+		$e = array( 'tipo' => 'Tipo de solicitante', 'razon' => 'Razón del requerimiento', 'nombres' => 'Apellidos y nombres', 'cedula' => 'Cédula / pasaporte', 'facultad' => 'Facultad', 'carrera' => 'Carrera', 'ingreso' => 'Año de ingreso', 'egreso' => 'Año de egreso', 'otros' => 'Otros', 'detalle' => 'Detalle' );
 		echo '<table class="widefat striped"><tbody>';
 		foreach ( $e as $k => $l ) {
-			echo '<tr><th>' . esc_html( $l ) . '</th><td>' . nl2br( esc_html( $d[ $k ] ?? '' ) ) . '</td></tr>';
+			$v = 'tipo' === $k ? ( FICHA_TIPOS[ $d[ $k ] ?? '' ] ?? '' ) : ( 'razon' === $k ? ( FICHA_RAZONES[ $d[ $k ] ?? '' ] ?? '' ) : ( $d[ $k ] ?? '' ) );
+			echo '<tr><th>' . esc_html( $l ) . '</th><td>' . nl2br( esc_html( $v ) ) . '</td></tr>';
 		}
-		echo '<tr><th>Documentos</th><td>' . esc_html( implode( ', ', $d['docs'] ?? array() ) ) . '</td></tr></tbody></table>';
+		echo '<tr><th>Documentos</th><td>' . esc_html( implode( ', ', ficha_docs_cant( $d ) ) ) . '</td></tr></tbody></table>';
 	}, 'solicitud', 'normal', 'high' );
 } );
 

@@ -61,18 +61,20 @@ function ficha_pdf( $id ) {
 	$d      = get_post_meta( $id, 'ficha_datos', true ) ?: array();
 	$n      = (int) get_post_meta( $id, 'ficha_n', true );
 	$p      = new Ficha_PDF();
-	$c      = ficha_codigo_num( $n ); // el consecutivo va al final del código y en el No.
+	$c      = ficha_mod( 'ficha_codigo' ); // el código es fijo; el consecutivo va solo en el No.
 	$num    = ficha_num( $n );
 	$emitido = wp_date( 'd/m/Y H:i' );
 
 	// Hoja 1: la ficha con los datos del solicitante y los documentos pedidos.
 	$y = ficha_pdf_cab( $p, 1, $c ) + 30;
 	ficha_pdf_centro( $p, $y, mb_strtoupper( ficha_mod( 'ficha_titulo' ) ), 15, FICHA_AZ );
-	ficha_pdf_centro( $p, $y + 20, mb_strtoupper( ficha_mod( 'ficha_nombre' ) ) . " No. $num", 11.5 );
+	ficha_pdf_centro( $p, $y + 20, ficha_subtitulo( $num ), 11.5 );
 	$y += 36;
 	$p->texto( 555, $y + 8, 'Fecha de emisión: ' . wp_date( 'd/m/Y' ), 8.5, false, FICHA_GR, true );
 	$p->texto( 40, $y + 8, 'DATOS DEL SOLICITANTE', 9, true, FICHA_AZ );
 	$y += 14;
+	ficha_pdf_fila( $p, $y, 'Solicitud', ( FICHA_TIPOS[ $d['tipo'] ?? '' ] ?? '—' ) . ' · ' . ( FICHA_RAZONES[ $d['razon'] ?? '' ] ?? '—' ) );
+	$y += 22;
 	foreach ( array( 'nombres' => 'Apellidos y nombres', 'cedula' => 'Cédula y/o pasaporte', 'facultad' => 'Facultad', 'carrera' => 'Carrera', 'ingreso' => 'Año de ingreso', 'egreso' => 'Año de egreso' ) as $k => $e ) {
 		ficha_pdf_fila( $p, $y, $e, $d[ $k ] ?? '' );
 		$y += 22;
@@ -83,6 +85,7 @@ function ficha_pdf( $id ) {
 	$y += 8;
 	$p->caja( 40, $y, 515, 20, FICHA_AZ, FICHA_AZ );
 	$p->texto( 48, $y + 13.5, 'Documento', 8.5, true, '#ffffff' );
+	$p->texto( 465, $y + 13.5, 'Cant.', 8.5, true, '#ffffff', true );
 	$p->texto( 547, $y + 13.5, 'Valor (USD)', 8.5, true, '#ffffff', true );
 	$y    += 20;
 	$total = 0;
@@ -92,15 +95,17 @@ function ficha_pdf( $id ) {
 	}
 	foreach ( $filas as $i => $nom ) {
 		$v   = $d['valores'][ $i ] ?? null;
-		$fin = $p->parrafo( 66, $y + 15, 410, $nom, 9.5, false, '#1e2a44', 1.25 );
+		$q   = (int) ( $d['cantidades'][ $i ] ?? 1 );
+		$fin = $p->parrafo( 66, $y + 15, 380, $nom, 9.5, false, '#1e2a44', 1.25 );
 		$h   = max( 22, $fin - $y + 4 );
 		$p->caja( 40, $y, 515, $h, FICHA_GR );
 		$p->caja( 48, $y + $h / 2 - 4.5, 9, 9, FICHA_AZ, FICHA_CL );
 		$p->linea( 50, $y + $h / 2 - 2.5, 55, $y + $h / 2 + 2.5, FICHA_AZ, 1.2 );
 		$p->linea( 55, $y + $h / 2 - 2.5, 50, $y + $h / 2 + 2.5, FICHA_AZ, 1.2 );
-		if ( null !== $v ) {
-			$p->texto( 547, $y + $h / 2 + 3.5, number_format( $v, 2 ), 9.5, true, FICHA_AZ, true );
-			$total += $v;
+		$p->texto( 465, $y + $h / 2 + 3.5, (string) $q, 9.5, false, '#1e2a44', true );
+		if ( null !== $v ) { // $v es el valor unitario; el de la fila es valor × cantidad
+			$p->texto( 547, $y + $h / 2 + 3.5, $v > 0 ? number_format( $v * $q, 2 ) : 'Sin costo', 9.5, true, FICHA_AZ, true );
+			$total += $v * $q;
 		}
 		$y += $h;
 	}
@@ -141,18 +146,24 @@ function ficha_pdf( $id ) {
 		$p->texto( 547, $y + 20, '$' . number_format( $total, 2 ) . ' USD', 13, true, '#ffffff', true );
 		$y += 30;
 	}
+	if ( 'discapacidad' === ( $d['razon'] ?? '' ) ) { // sin valor: qué enviar para validarlo
+		$y = $p->parrafo( 40, $y + 20, 515, ficha_texto( 'ficha_disc_aviso' ), 10.5, true, FICHA_AZ, 1.25 );
+	}
 	$y += 24;
 	$p->texto( 40, $y, 'CUENTAS PARA EL PAGO', 9, true, FICHA_AZ );
-	$y += 8;
+	foreach ( ficha_pago_intro() as $l ) {
+		$y = $p->parrafo( 40, $y + 12, 515, $l, 9, false, '#1e2a44', 1.15 ) - 4;
+	}
+	$y += 4;
 	$p->caja( 40, $y, 515, 20, FICHA_AZ, FICHA_AZ );
-	foreach ( array( array( 48, 'Entidad bancaria' ), array( 220, 'Titular' ), array( 547, 'N.º de cuenta' ) ) as $i => $col ) {
+	foreach ( array( array( 48, 'Entidad bancaria' ), array( 170, 'Titular' ), array( 547, 'N.º de cuenta' ) ) as $i => $col ) {
 		$p->texto( $col[0], $y + 13.5, $col[1], 8.5, true, '#ffffff', 2 === $i );
 	}
 	$y += 20;
 	foreach ( ficha_pagos() as $m ) {
 		$p->caja( 40, $y, 515, 30, FICHA_GR );
 		$p->texto( 48, $y + 19, $m[0], 10, true, FICHA_AZ );
-		$p->parrafo( 220, $y + 18, 230, $m[1], 8.5, false, '#1e2a44', 1.2 );
+		$p->parrafo( 170, $y + 13, 290, $m[1], 8.5, false, '#1e2a44', 1.2 );
 		$p->texto( 547, $y + 19, $m[2], 10, true, '#1e2a44', true );
 		$y += 30;
 	}
@@ -161,15 +172,16 @@ function ficha_pdf( $id ) {
 	// Requisitos que se adjuntan al enviar; en negrilla y más grandes para que no pasen desapercibidos.
 	$top  = $y + 8;
 	$nota = str_replace( '{correo}', ha_mod( 'ha_correo', 'secretaria.general@uleam.edu.ec' ), ficha_mod( 'ficha_pago_nota' ) );
-	$y    = $p->parrafo( 48, $y + 26, 480, $nota, 13, true, FICHA_AZ, 1.4 ) + 6;
+	$y    = $p->parrafo( 48, $y + 26, 480, $nota, 12, true, FICHA_AZ, 1.3 ) + 2;
+	$y    = $p->parrafo( 48, $y + 8, 480, ficha_texto( 'ficha_flujo' ), 11, true, '#1e2a44', 1.25 ) + 2; // flujo: comprobante y ficha a Financiero, con copia
 	foreach ( ficha_requisitos() as $r ) {
 		if ( $r[0] ) { // título de grupo
-			$y += 8;
-			$p->texto( 48, $y, $r[1], 12.5, true, FICHA_AZ );
-			$y += 20;
+			$y += 4;
+			$p->texto( 48, $y, $r[1], 11.5, true, FICHA_AZ );
+			$y += 15;
 		} else {
-			$p->texto( 56, $y, '•', 12, true, FICHA_AZ );
-			$y = $p->parrafo( 68, $y, 475, $r[1], 12, true, '#1e2a44', 1.4 );
+			$p->texto( 56, $y, '•', 11, true, FICHA_AZ );
+			$y = $p->parrafo( 68, $y, 475, $r[1], 11, true, '#1e2a44', 1.25 );
 		}
 	}
 	$p->caja( 40, $top, 515, $y - $top - 6, FICHA_AZ, '' );

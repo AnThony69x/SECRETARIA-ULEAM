@@ -7,7 +7,7 @@
 .ficha-cab dt{color:var(--gris);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 .ficha-cab dd{margin:2px 0 0;color:var(--azul);font-size:14px;font-weight:600}
 .ficha-form{padding:var(--e3);background:#fff;border:1px solid var(--azul);border-top:0;border-radius:0 0 var(--radio) var(--radio);box-shadow:var(--sombra);display:grid;gap:var(--e2)}
-.ficha-form[hidden],.ficha-hoja[hidden],.ficha-rev[hidden],.ficha-mas[hidden]{display:none}
+.ficha-form[hidden],.ficha-hoja[hidden],.ficha-rev[hidden],.ficha-mas[hidden],.ficha-docs-g[hidden],.ficha-aviso[hidden]{display:none}
 .ficha-t{color:var(--azul);font-size:clamp(22px,3vw,28px);text-align:center}
 .ficha-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e2);border:1px solid var(--linea);border-radius:var(--radio);padding:var(--e2)}
 .ficha-g legend{padding:0 8px;color:var(--azul);font-size:15px;font-weight:600}
@@ -31,6 +31,15 @@
 .ficha-chk:has(input:checked){border-color:var(--azul-claro);background:var(--azul-cl)}
 .ficha-chk em{display:none;margin-left:auto;padding:2px 10px;border-radius:99px;background:var(--blanco);color:var(--azul);font-style:normal;font-weight:600;white-space:nowrap}
 .ficha-chk:has(input:checked) em{display:inline-block;animation:ficha-precio .2s ease-out}
+.ficha-chk:has(input:checked) em:empty{display:none}
+.ficha-opc{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.ficha-opc .ficha-chk{align-items:center;min-height:48px;font-weight:600}
+.ficha-it{display:grid;gap:6px;align-content:start}
+.ficha-q{display:none;align-items:center;gap:8px;padding-left:12px;color:var(--gris);font-size:14px}
+.ficha-it:has(input[type=checkbox]:checked) .ficha-q{display:flex}
+.ficha .ficha-q input{width:76px;min-height:40px;padding:6px 10px;border:1px solid var(--linea);border-radius:10px;background:var(--fondo);font:inherit;color:var(--texto)}
+.ficha-aviso{grid-column:1/-1;margin:0;padding:12px 16px;border-left:4px solid var(--azul);border-radius:10px;background:var(--azul-cl);color:var(--azul-osc);font-size:14px;font-weight:600}
+.ficha-cobro:empty{display:none}
 @keyframes ficha-precio{from{opacity:0;transform:translateX(-4px)}}
 @media(prefers-reduced-motion:reduce){.ficha-chk:has(input:checked) em{animation:none}}
 .ficha-nota{grid-column:1/-1;margin:0;color:var(--gris);font-size:14px}.ficha-total{font-weight:600;color:var(--azul);text-align:right}
@@ -63,7 +72,7 @@
 @media(max-width:600px){.ficha-cab{grid-template-columns:1fr}.ficha-cab>div{border-right:0!important;border-bottom:1px solid var(--linea)!important}.ficha-g,.ficha-docs{grid-template-columns:1fr}.ficha-form{padding:var(--e2)}}
 /* Pantalla de revisión: datos en tarjetas, documentos como filas y total destacado */
 .ficha-rev{gap:var(--e2)}
-.ficha-rev .ficha-t{margin:0}
+.ficha-sub{margin:0 0 var(--e2);text-align:center;color:var(--azul);font-weight:600;font-size:14px}.ficha-rev .ficha-t{margin:0}
 .ficha-papel{gap:var(--e2);border:1px solid var(--azul);border-radius:var(--radio);box-shadow:var(--sombra);color:var(--texto)}
 .ficha-papel h2,.ficha-papel h3{margin:0;color:var(--azul)}
 .ficha-papel h2{font-size:clamp(22px,3vw,28px)}
@@ -120,6 +129,7 @@
 .ficha-copiar .ico{width:16px;height:16px}
 .ficha-pago-nota{display:flex;align-items:flex-start;gap:12px;margin:0;padding:14px 16px;border-radius:14px;background:var(--azul);color:var(--blanco);font-size:17px;font-weight:600;line-height:1.55}
 .ficha-pago-nota span{white-space:pre-line}
+.ficha-pago-intro{margin:0 0 var(--e1);color:var(--texto);font-size:14px}
 .ficha-pago-nota .ico{flex:none;width:22px;height:22px;margin-top:2px}
 /* Requisitos: en negrilla y más grandes para que no pasen desapercibidos */
 .ficha-req{display:grid;gap:6px;padding:var(--e2);border-left:4px solid var(--azul);border-radius:var(--radio);background:var(--blanco)}

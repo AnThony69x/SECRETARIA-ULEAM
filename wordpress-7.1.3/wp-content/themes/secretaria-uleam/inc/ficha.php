@@ -4,22 +4,34 @@
 
 // Textos y datos editables: clave => [etiqueta del Personalizador, valor por defecto, tipo].
 const FICHA_CAMPOS = array(
-	'ficha_codigo'   => array( 'Código del formulario (sus últimos dígitos se reemplazan por el número de la solicitud)', 'PAC-01-F-001', 'text' ),
+	'ficha_codigo'   => array( 'Código del formulario (fijo; no cambia con cada solicitud)', 'PAC-01-F-001', 'text' ),
+	'ficha_subtitulo' => array( 'Título de la ficha digital (el número de la solicitud se añade al final)', 'Ficha digital de requerimiento de documentos', 'text' ),
 	'ficha_revision' => array( 'Revisión', '1', 'text' ),
 	'ficha_inst'     => array( 'Institución (membrete del PDF)', 'Universidad Laica Eloy Alfaro de Manabí', 'text' ),
 	'ficha_nombre'   => array( 'Nombre del documento', 'Ficha de requerimiento de documentos', 'text' ),
 	'ficha_proc'     => array( 'Procedimiento', 'Emisión y entrega de certificado de promoción.', 'text' ),
 	'ficha_titulo'   => array( 'Título sobre el formulario', 'Secretaría General', 'text' ),
-	'ficha_docs'     => array( 'Documentos que se pueden solicitar (uno por línea: Nombre | valor en USD)', "Certificado de matrícula | 5.00\nCertificado de promoción | 5.00\nCertificación de indicador al mérito | 8.00\nAnalítico de notas | 12.00\nCertificación de acta de grado original / fiel copia de su original | 5.00\nCertificación de título original | 10.00\nCertificación de promedio de acta de grado | 6.00\nCertificación de promedio de año/semestre/nivel/global | 8.00\nCertificación de copia de título | 6.00\nCertificación de no tener impedimento de tercera matrícula (cambio de IES) | 10.00\nCertificación de haber agotado la tercera matrícula (cambio de IES) | 10.00\nCertificación IES de aval oficial | 10.00\nCertificación de acceso a estudios de cuarto nivel | 10.00\nCertificación de firma de autoridades académicas | 3.00\nCertificación de escala de calificaciones | 6.00\nRécord único | 10.00\nCertificación de no haber sido sancionado por la ULEAM (para otras universidades) | 5.00\nCertificación Universidad Santa María | 20.00\nCertificación récord académico traducción/inglés | 20.00\nCertificación consolidada para el exterior | 20.00\nSobre certificado para documentos al exterior | 2.00\nCertificación IES acreditada / carrera acreditada | 10.00", 'textarea' ),
+	'ficha_docs'     => array( 'Documentos que se pueden solicitar (uno por línea: Nombre | valor en USD)', "Certificado de matrícula | 5.00\nCertificado de promoción | 5.00\nCertificación de promedio de acta de grado | 6.00\nCertificación de promedio de año/semestre/nivel/global | 8.00\nCertificación de título original | 10.00\nCertificación de copia de título | 6.00\nCertificación de acta de grado original / fiel copia de su original | 5.00\nCertificación de no tener impedimento de tercera matrícula (cambio de IES) | 10.00\nCertificación de haber agotado la tercera matrícula (cambio de IES) | 10.00\nCertificación IES de aval oficial | 10.00\nCertificación de acceso a estudios de cuarto nivel | 10.00\nCertificación de firma de autoridades académicas | 3.00\nCertificación de escala de calificaciones | 6.00\nCertificación de indicador al mérito | 8.00\nAnalítico de notas | 12.00\nRécord único | 10.00\nCertificación de no haber sido sancionado por la ULEAM (para otras universidades) | 5.00\nCertificación Universidad Santa María | 20.00\nCertificación récord académico traducción/inglés | 20.00\nCertificación consolidada para el exterior | 20.00\nSobre certificado para documentos al exterior | 2.00\nCertificación IES acreditada / carrera acreditada | 10.00", 'textarea' ),
 	'ficha_requisitos' => array( 'Requisitos (una línea terminada en ":" es un título; el resto son requisitos en negrilla)', "Estudiantes:\nCopia de cédula\nCertificados de matrícula\nCertificados de promoción\nCertificado de no haber sido sancionado (cuando son estudiantes)\nCertificado de no tener tercera matrícula\nPara profesionales:\nTítulo\nActa de grado\nCédula\nPara documentos al exterior:\nSobre membretado para enviar documentos al exterior", 'textarea' ),
 	'ficha_visibles' => array( 'Documentos visibles al inicio (el resto se despliega)', '6', 'text' ),
-	'ficha_nota'     => array( 'Nota bajo la lista de documentos', 'Valores en USD según la Resolución OCS-SE-003 No. 007-2024 (Órgano Colegiado Superior). Se pagan al retirar el documento.', 'textarea' ),
+	'ficha_nota'     => array( 'Nota bajo la lista de documentos', 'Valores en USD para el período académico 2024 (1 y 2), según la Resolución OCS-SE-003 No. 007-2024 (Órgano Colegiado Superior). Se pagan al retirar el documento.', 'textarea' ),
 	'ficha_aviso'    => array( 'Aviso de protección de datos', 'Usaremos tus datos solo para atender esta solicitud. Se guardan en el sistema de la Secretaría General y no se comparten con terceros.', 'textarea' ),
 	'ficha_ok'       => array( 'Mensaje al generar la solicitud', 'Tu solicitud fue registrada y tu PDF se descargó. Págalo y envía los documentos indicados al correo de Secretaría General.', 'textarea' ),
-	'ficha_pagos'    => array( 'Métodos de pago (uno por línea: Banco | Titular | N.º de cuenta)', "Banco Pichincha | Universidad Laica Eloy Alfaro de Manabí | xxxxxxx
-Banco del Pacífico | Universidad Laica Eloy Alfaro de Manabí | xxxxxxx", 'textarea' ),
+	'ficha_pagos'    => array( 'Métodos de pago (uno por línea: Banco | Titular | N.º de cuenta)', "Banco del Pacífico | Cuenta corriente · Universidad Laica Eloy Alfaro de Manabí · RUC 1360002170001 | 8029814\nBanco Pichincha | Cuenta corriente · Universidad Laica Eloy Alfaro de Manabí · RUC 1360002170001 | 2100324078\nBanEcuador | Cuenta corriente · Universidad Laica Eloy Alfaro de Manabí · RUC 1360002170001 | 3001477014", 'textarea' ),
+	'ficha_pago_intro' => array( 'Texto sobre las cuentas de pago (una línea por párrafo)', "Mediante depósito/transferencia por medio de las siguientes cuentas:\nCorreo de recaudación: recaudacion.sg@uleam.edu.ec", 'textarea' ),
 	'ficha_pago_nota' => array( 'Texto antes de los requisitos ({correo} se reemplaza por el correo de atención)', "Todo trámite institucional generado en línea debe enviarse al correo de Secretaría General ({correo}) con estos documentos adjuntos:", 'textarea' ),
+	'ficha_exentos_est'  => array( 'Sin valor para ESTUDIANTES (un documento por línea, escrito igual que en la lista de documentos)', "Certificado de matrícula\nCertificado de promoción\nCertificación de no haber sido sancionado por la ULEAM (para otras universidades)\nCertificación de no tener impedimento de tercera matrícula (cambio de IES)\nCertificación de haber agotado la tercera matrícula (cambio de IES)", 'textarea' ),
+	'ficha_exentos_beca' => array( 'Sin valor cuando la razón es BECA (un documento por línea, escrito igual que en la lista de documentos)', "Certificado de matrícula\nCertificado de promoción", 'textarea' ),
+	'ficha_correo_fin'   => array( 'Correo de Financiero (recibe el comprobante de pago y la ficha)', 'financiero@uleam.edu.ec', 'email' ),
+	'ficha_correo_cc'    => array( 'Correo con copia (correo de requerimientos; vacío = el correo de Secretaría General)', '', 'email' ),
+	'ficha_flujo'        => array( 'Flujo después del pago ({financiero} y {copia} se reemplazan por los correos)', 'Envía un correo a {financiero} con el comprobante de pago y esta ficha, con copia a {copia}.', 'textarea' ),
+	'ficha_disc_aviso'   => array( 'Aviso para razón DISCAPACIDAD ({correo} = correo de Secretaría General)', 'Con discapacidad ningún trámite tiene valor. Para validarlo, envía una foto de tu cédula o del carnet de discapacidad al correo {correo} junto con esta ficha.', 'textarea' ),
 );
+
+// Opciones cerradas de la ficha: clave => etiqueta.
+const FICHA_TIPOS    = array( 'estudiante' => 'Estudiante', 'graduado' => 'Graduado', 'externo' => 'Persona externa' );
+const FICHA_RAZONES  = array( 'beca' => 'Beca', 'tramite' => 'Trámite externo', 'movilidad' => 'Movilidad', 'discapacidad' => 'Discapacidad' );
+const FICHA_MAX_CANT = 20; // unidades máximas por documento
 
 add_action( 'customize_register', function ( $c ) {
 	$c->add_section( 'uleam_ficha', array( 'title' => 'Ficha de requerimiento', 'priority' => 32 ) );
@@ -41,21 +53,61 @@ function ficha_mod( $k ) {
 	return get_theme_mod( "uleam_$k", FICHA_CAMPOS[ $k ][1] ) ?: FICHA_CAMPOS[ $k ][1];
 }
 
-// Número consecutivo de la solicitud en el año, con tres dígitos (001, 002…; vuelve a 001 cada enero).
-function ficha_num( $n ) {
-	return sprintf( '%03d', $n );
+// Claves de los documentos de una lista de exenciones (una por línea).
+function ficha_lista_claves( $k ) {
+	return array_map( 'ficha_clave', array_filter( array_map( 'trim', explode( "\n", ficha_mod( $k ) ) ) ) );
 }
 
-// El código lleva el consecutivo al final: PAC-01-F-001 → PAC-01-F-007 para la solicitud 7.
-function ficha_codigo_pref() {
-	return preg_replace( '/\d+$/', '', ficha_mod( 'ficha_codigo' ) );
+// Valor unitario que se cobra: discapacidad = 0; estudiante y beca anulan sus documentos exentos. null = documento sin valor definido.
+function ficha_valor( $nombre, $tipo, $razon ) {
+	$v = ficha_lineas()[ $nombre ] ?? null;
+	if ( null === $v ) {
+		return null;
+	}
+	$c = ficha_clave( $nombre );
+	if ( 'discapacidad' === $razon || ( 'estudiante' === $tipo && in_array( $c, ficha_lista_claves( 'ficha_exentos_est' ), true ) ) || ( 'beca' === $razon && in_array( $c, ficha_lista_claves( 'ficha_exentos_beca' ), true ) ) ) {
+		return 0.0;
+	}
+	return $v;
 }
-function ficha_codigo_num( $n ) {
-	return ficha_codigo_pref() . ficha_num( $n );
+
+// Correo de copia: el de requerimientos si está definido; si no, el de Secretaría General.
+function ficha_correo_cc() {
+	return ficha_mod( 'ficha_correo_cc' ) ?: ha_mod( 'ha_correo', 'secretaria.general@uleam.edu.ec' );
 }
-// Código de la próxima solicitud del año (el contador guarda la última asignada).
-function ficha_codigo_proximo() {
-	return ficha_codigo_num( (int) get_option( 'uleam_ficha_n_' . wp_date( 'Y' ), 0 ) + 1 );
+
+// Texto editable con correos: texto plano (PDF) o HTML con enlaces mailto (página).
+function ficha_texto( $k, $html = false ) {
+	$mapa = array( '{financiero}' => ficha_mod( 'ficha_correo_fin' ), '{copia}' => ficha_correo_cc(), '{correo}' => ha_mod( 'ha_correo', 'secretaria.general@uleam.edu.ec' ) );
+	$t    = ficha_mod( $k );
+	if ( ! $html ) {
+		return strtr( $t, $mapa );
+	}
+	return strtr( esc_html( $t ), array_map( fn( $m ) => '<a href="mailto:' . esc_attr( $m ) . '">' . esc_html( $m ) . '</a>', $mapa ) );
+}
+
+// Pregunta cerrada: grupo de opciones (radio) con su mensaje de error.
+function ficha_opciones( $id, $titulo, $ops ) {
+	$h = '<fieldset class="ficha-g ficha-preg"><legend>' . esc_html( $titulo ) . '</legend><div class="ficha-opc">';
+	foreach ( $ops as $k => $l ) {
+		$h .= '<label class="ficha-chk"><input type="radio" name="' . $id . '" value="' . esc_attr( $k ) . '" required><span>' . esc_html( $l ) . '</span></label>';
+	}
+	return $h . '</div><p class="ficha-e" id="e-' . $id . '" role="alert"></p></fieldset>';
+}
+
+// Número consecutivo de la solicitud en el año, con cinco dígitos (00001, 00002…; vuelve a 00001 cada enero).
+function ficha_num( $n ) {
+	return sprintf( '%05d', $n );
+}
+
+// Número de la próxima solicitud del año (el contador guarda la última asignada).
+function ficha_num_proximo() {
+	return ficha_num( (int) get_option( 'uleam_ficha_n_' . wp_date( 'Y' ), 0 ) + 1 );
+}
+
+// Línea bajo el título: "FICHA DIGITAL DE REQUERIMIENTO DE DOCUMENTOS No. 00001".
+function ficha_subtitulo( $num ) {
+	return mb_strtoupper( ficha_mod( 'ficha_subtitulo' ) ) . ' No. ' . $num;
 }
 
 // Documentos solicitables: una línea = "Nombre | valor" (el valor es opcional; sin líneas vacías ni repetidas).
@@ -86,6 +138,10 @@ function ficha_requisitos() {
 }
 
 // Métodos de pago editables: una línea = "Banco | Titular | N.º de cuenta".
+// Párrafos que van sobre las cuentas (página y PDF).
+function ficha_pago_intro() {
+	return array_filter( array_map( 'trim', explode( "\n", ficha_mod( 'ficha_pago_intro' ) ) ) );
+}
 function ficha_pagos() {
 	$out = array();
 	foreach ( explode( "\n", ficha_mod( 'ficha_pagos' ) ) as $l ) {
@@ -117,9 +173,12 @@ add_shortcode( 'ficha', function () {
 	$vis  = max( 1, (int) ficha_mod( 'ficha_visibles' ) );
 	$mas  = '';
 	$k    = 0;
-	foreach ( ficha_lineas() as $d => $v ) { // el valor viaja solo para mostrarlo; el servidor no lo usa
-		$esc  = '';
-		$esc .= '<label class="ficha-chk"><input type="checkbox" name="docs[]" value="' . ficha_clave( $d ) . '"' . ( null !== $v ? ' data-valor="' . esc_attr( $v ) . '"' : '' ) . '><span>' . esc_html( $d ) . '</span>' . ( null !== $v ? '<em>$' . number_format( $v, 2 ) . '</em>' : '' ) . '</label>';
+	$est = ficha_lista_claves( 'ficha_exentos_est' );
+	$bec = ficha_lista_claves( 'ficha_exentos_beca' );
+	foreach ( ficha_lineas() as $d => $v ) { // valor y exenciones viajan solo para mostrarlos; el servidor los recalcula
+		$c    = ficha_clave( $d );
+		$esc  = '<div class="ficha-it"><label class="ficha-chk"><input type="checkbox" name="docs[]" value="' . $c . '"' . ( null !== $v ? ' data-valor="' . esc_attr( $v ) . '"' : '' ) . ( in_array( $c, $est, true ) ? ' data-e="1"' : '' ) . ( in_array( $c, $bec, true ) ? ' data-b="1"' : '' ) . '><span>' . esc_html( $d ) . '</span><em>' . ( null !== $v ? '$' . number_format( $v, 2 ) : '' ) . '</em></label>';
+		$esc .= '<label class="ficha-q">Cantidad <input type="number" name="cant[' . $c . ']" value="1" min="1" max="' . FICHA_MAX_CANT . '" inputmode="numeric"></label></div>';
 		if ( ++$k <= $vis ) {
 			$chks .= $esc;
 		} else {
@@ -130,10 +189,10 @@ add_shortcode( 'ficha', function () {
 	$pdf = $ok && 0 === strpos( (string) ( $_GET['pdf'] ?? '' ), admin_url( 'admin-ajax.php' ) ) ? (string) $_GET['pdf'] : ''; // solo enlaces al propio PDF
 	$err = isset( $_GET['ficha'] ) && 'err' === $_GET['ficha'] ? ( FICHA_ERRORES[ sanitize_key( $_GET['m'] ?? '' ) ] ?? FICHA_ERRORES['x'] ) : '';
 	ob_start(); ?>
-<div class="ficha" data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-anio="<?php echo (int) wp_date( 'Y' ); ?>" data-codigo="<?php echo esc_attr( ficha_codigo_pref() ); ?>">
+<div class="ficha" data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-anio="<?php echo (int) wp_date( 'Y' ); ?>">
   <dl class="ficha-cab">
     <div><dt>Nombre del documento</dt><dd><?php echo esc_html( mb_strtoupper( ficha_mod( 'ficha_nombre' ) ) ); ?></dd></div>
-    <div><dt>Código</dt><dd data-codigo-siguiente><?php echo esc_html( ficha_codigo_proximo() ); ?></dd></div>
+    <div><dt>Código</dt><dd><?php echo esc_html( ficha_mod( 'ficha_codigo' ) ); ?></dd></div>
     <div><dt>Procedimiento</dt><dd><?php echo esc_html( ficha_mod( 'ficha_proc' ) ); ?></dd></div>
     <div><dt>Revisión</dt><dd><?php echo esc_html( ficha_mod( 'ficha_revision' ) ); ?></dd></div>
   </dl>
@@ -145,13 +204,11 @@ add_shortcode( 'ficha', function () {
     <input type="hidden" name="sig" value="<?php echo esc_attr( ficha_token( time() ) ); ?>">
     <p class="ficha-trampa" aria-hidden="true"><label>No llenar este campo <input type="text" name="web" tabindex="-1" autocomplete="off"></label></p>
     <h2 class="ficha-t"><?php echo esc_html( mb_strtoupper( ficha_mod( 'ficha_titulo' ) ) ); ?></h2>
-    <fieldset class="ficha-g"><legend>Datos del solicitante</legend>
-      <?php echo ficha_campo( 'nombres', 'Apellidos y nombres del/la solicitante', ' maxlength="120" autocomplete="name"' )
-        . ficha_campo( 'cedula', 'Número de cédula y/o pasaporte', ' maxlength="20" autocomplete="off"' )
-        . ficha_campo( 'facultad', 'Facultad', ' maxlength="120"' ) . ficha_campo( 'carrera', 'Carrera', ' maxlength="120"' )
-        . ficha_campo( 'ingreso', 'Año de ingreso', ' inputmode="numeric" maxlength="4"' ) . ficha_campo( 'egreso', 'Año de egreso', ' inputmode="numeric" maxlength="4"' ); ?>
-    </fieldset>
-    <fieldset class="ficha-g"><legend>Documento solicitado</legend>
+    <p class="ficha-sub"><?php echo esc_html( mb_strtoupper( ficha_mod( 'ficha_subtitulo' ) ) ); ?> No. <b data-num-siguiente><?php echo esc_html( ficha_num_proximo() ); ?></b></p>
+    <?php echo ficha_opciones( 'tipo', '1. ¿Quién solicita?', FICHA_TIPOS ) . ficha_opciones( 'razon', '2. ¿Para qué es el requerimiento?', FICHA_RAZONES ); ?>
+    <fieldset class="ficha-g ficha-docs-g"><legend>3. Documentos solicitados</legend>
+      <p class="ficha-aviso" data-disc hidden><?php echo ficha_texto( 'ficha_disc_aviso', true ); ?></p>
+      <p class="ficha-nota ficha-cobro" data-cobro></p>
       <div class="ficha-docs"><?php echo $chks; ?></div>
       <?php if ( $mas ) : ?>
       <button type="button" class="ficha-mas-btn" aria-expanded="false" aria-controls="ficha-mas" data-mas="<?php echo (int) ( $k - $vis ); ?>"><?php echo uleam_icon( 'chevron-down' ); ?><span>Ver más documentos (<?php echo (int) ( $k - $vis ); ?>)</span></button>
@@ -160,6 +217,12 @@ add_shortcode( 'ficha', function () {
       <p class="ficha-nota"><?php echo esc_html( ficha_mod( 'ficha_nota' ) ); ?></p>
       <p class="ficha-e" id="e-docs" role="alert"></p>
     </fieldset>
+    <fieldset class="ficha-g"><legend>4. Datos del solicitante</legend>
+      <?php echo ficha_campo( 'nombres', 'Apellidos y nombres del/la solicitante', ' maxlength="120" autocomplete="name"' )
+        . ficha_campo( 'cedula', 'Número de cédula y/o pasaporte', ' maxlength="20" autocomplete="off"' )
+        . ficha_campo( 'facultad', 'Facultad', ' maxlength="120"' ) . ficha_campo( 'carrera', 'Carrera', ' maxlength="120"' )
+        . ficha_campo( 'ingreso', 'Año de ingreso', ' inputmode="numeric" maxlength="4"' ) . ficha_campo( 'egreso', 'Año de egreso', ' inputmode="numeric" maxlength="4"' ); ?>
+    </fieldset>
     <div class="ficha-c"><label for="f-detalle">Detalle de requerimiento <small id="n-detalle">0 / 1000</small></label><textarea id="f-detalle" name="detalle" rows="5" maxlength="1000"></textarea></div>
     <label class="ficha-chk ficha-acepto"><input type="checkbox" name="acepto" value="1" required><span><?php echo esc_html( ficha_mod( 'ficha_aviso' ) ); ?></span></label>
     <p class="ficha-e" id="e-acepto" role="alert"></p>
@@ -167,10 +230,11 @@ add_shortcode( 'ficha', function () {
     <button type="submit" class="btn azul"><?php echo uleam_icon( 'file-text' ); ?>Generar solicitud</button>
   </form>
   <section class="ficha-rev" hidden aria-labelledby="rev-t">
+    <p class="ficha-sub"><?php echo esc_html( mb_strtoupper( ficha_mod( 'ficha_subtitulo' ) ) ); ?> No. <b data-num-siguiente><?php echo esc_html( ficha_num_proximo() ); ?></b></p>
     <h2 class="ficha-t" id="rev-t">Revisa tus datos antes de generar tu solicitud</h2>
     <p class="ficha-rev-aviso">Comprueba que todo esté correcto. Al confirmar se registra la solicitud y se genera tu PDF con la ficha y los métodos de pago.</p>
     <ul class="ficha-p-datos">
-      <?php foreach ( array( 'nombres' => 'Apellidos y nombres', 'cedula' => 'Cédula y/o pasaporte', 'facultad' => 'Facultad', 'carrera' => 'Carrera', 'ingreso' => 'Año de ingreso', 'egreso' => 'Año de egreso' ) as $k => $e ) : ?>
+      <?php foreach ( array( 'tipo' => 'Tipo de solicitante', 'razon' => 'Razón del requerimiento', 'nombres' => 'Apellidos y nombres', 'cedula' => 'Cédula y/o pasaporte', 'facultad' => 'Facultad', 'carrera' => 'Carrera', 'ingreso' => 'Año de ingreso', 'egreso' => 'Año de egreso' ) as $k => $e ) : ?>
         <li><span><?php echo esc_html( $e ); ?>:</span><b data-r="<?php echo esc_attr( $k ); ?>"></b></li>
       <?php endforeach; ?>
     </ul>
@@ -185,11 +249,11 @@ add_shortcode( 'ficha', function () {
   <section class="ficha-hoja" hidden aria-label="Comprobante de la solicitud">
     <p class="ficha-exito" role="status"><?php echo uleam_icon( 'star' ) . esc_html( ficha_mod( 'ficha_ok' ) ); ?></p>
     <div class="ficha-papel">
-      <p class="ficha-p-cab"><b data-codigo-ficha><?php echo esc_html( ficha_codigo_proximo() ); ?></b> · Revisión <?php echo esc_html( ficha_mod( 'ficha_revision' ) ); ?> · <?php echo esc_html( ficha_mod( 'ficha_proc' ) ); ?></p>
+      <p class="ficha-p-cab"><b><?php echo esc_html( ficha_mod( 'ficha_codigo' ) ); ?></b> · Revisión <?php echo esc_html( ficha_mod( 'ficha_revision' ) ); ?> · <?php echo esc_html( ficha_mod( 'ficha_proc' ) ); ?></p>
       <h2><?php echo esc_html( mb_strtoupper( ficha_mod( 'ficha_titulo' ) ) ); ?></h2>
-      <h3><?php echo esc_html( mb_strtoupper( ficha_mod( 'ficha_nombre' ) ) ); ?> No. <span data-f="n"></span></h3>
+      <h3><?php echo esc_html( mb_strtoupper( ficha_mod( 'ficha_subtitulo' ) ) ); ?> No. <span data-f="n"></span></h3>
       <ul class="ficha-p-datos">
-        <?php foreach ( array( 'nombres' => 'Apellidos y nombres', 'cedula' => 'Cédula y/o pasaporte', 'facultad' => 'Facultad', 'carrera' => 'Carrera', 'ingreso' => 'Año de ingreso', 'egreso' => 'Año de egreso' ) as $k => $e ) : ?>
+        <?php foreach ( array( 'tipo' => 'Tipo de solicitante', 'razon' => 'Razón del requerimiento', 'nombres' => 'Apellidos y nombres', 'cedula' => 'Cédula y/o pasaporte', 'facultad' => 'Facultad', 'carrera' => 'Carrera', 'ingreso' => 'Año de ingreso', 'egreso' => 'Año de egreso' ) as $k => $e ) : ?>
           <li><span><?php echo esc_html( $e ); ?>:</span><b data-f="<?php echo esc_attr( $k ); ?>"></b></li>
         <?php endforeach; ?>
       </ul>
@@ -202,6 +266,7 @@ add_shortcode( 'ficha', function () {
     </div>
     <section class="ficha-pago" aria-labelledby="pago-t">
       <h3 id="pago-t"><?php echo uleam_icon( 'landmark' ); ?>Siguiente paso: pago y entrega</h3>
+      <?php foreach ( ficha_pago_intro() as $l ) : ?><p class="ficha-pago-intro"><?php echo esc_html( $l ); ?></p><?php endforeach; ?>
       <ul class="ficha-bancos">
         <?php foreach ( ficha_pagos() as $m ) : ?>
         <li>
@@ -212,6 +277,8 @@ add_shortcode( 'ficha', function () {
         </li>
         <?php endforeach; ?>
       </ul>
+      <p class="ficha-aviso" data-discf hidden><?php echo ficha_texto( 'ficha_disc_aviso', true ); ?></p>
+      <p class="ficha-pago-nota ficha-flujo"><?php echo uleam_icon( 'mail' ); ?><span><?php echo ficha_texto( 'ficha_flujo', true ); ?></span></p>
       <?php $correo = ha_mod( 'ha_correo', 'secretaria.general@uleam.edu.ec' ); ?>
       <p class="ficha-pago-nota"><?php echo uleam_icon( 'mail' ); ?><span><?php echo implode( '<a href="mailto:' . esc_attr( $correo ) . '">' . esc_html( $correo ) . '</a>', array_map( 'esc_html', explode( '{correo}', ficha_mod( 'ficha_pago_nota' ) ) ) ); ?></span></p>
       <?php if ( $req = ficha_requisitos() ) : ?>
