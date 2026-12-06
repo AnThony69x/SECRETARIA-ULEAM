@@ -10,7 +10,16 @@
 .enlace-card:hover .enlace-ir .ico{transform:translateX(3px)}
 .enlace-card:focus-visible{outline:3px solid var(--azul-claro);outline-offset:2px}
 .enlaces-vacio{color:var(--gris);font-style:italic}
+/* En la página las tarjetas son más grandes; el modal de sistemas (fuera de .pagina-cont) conserva el tamaño compacto. */
+.pagina-cont .enlaces{gap:var(--e3)}
+.pagina-cont .enlace-card{gap:20px;min-height:128px;padding:28px 26px}
+.pagina-cont .enlace-card .icono{width:68px;height:68px;border-radius:16px}
+.pagina-cont .enlace-card .icono .ico{width:32px;height:32px}
+.pagina-cont .enlace-t b{font-size:19px}
+.pagina-cont .enlace-t small{font-size:15px}
+.pagina-cont .enlace-ir .ico{width:26px;height:26px}
 @media(max-width:600px){.enlaces{grid-template-columns:1fr}}
+@media(max-width:600px){.pagina-cont .enlace-card{min-height:104px;padding:20px 18px;gap:16px}.pagina-cont .enlace-card .icono{width:56px;height:56px}.pagina-cont .enlace-card .icono .ico{width:28px;height:28px}.pagina-cont .enlace-t b{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.enlace-card,.enlace-card .ico{transition:none}a.enlace-card:hover{transform:none}}
 /* Introducción editable: Grupo con clase "enlaces-intro" + Párrafo + Lista. Los iconos van fijos aquí (por posición)
    para que editar el texto en wp-admin no los rompa. */

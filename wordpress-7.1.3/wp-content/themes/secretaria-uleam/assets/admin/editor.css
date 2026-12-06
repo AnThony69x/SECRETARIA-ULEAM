@@ -60,3 +60,13 @@
 .editor-styles-wrapper .uleam-subir:first-of-type { background: var(--azul); color: #fff; }
 .editor-styles-wrapper .uleam-subir:hover { box-shadow: var(--sombra); }
 .editor-styles-wrapper .uleam-vista .doc-fila a { pointer-events: none; }
+
+/* Rendición de cuentas en el editor: la tarjeta ocupa todo el ancho, imagen a la izquierda y texto a la derecha (el editor la encogía y partía el título) */
+.editor-styles-wrapper .uleam-vista .rc-card { width: 100%; max-width: none; margin: 0; box-sizing: border-box; }
+.editor-styles-wrapper .uleam-vista .rc-grande { flex-direction: row; align-items: center; gap: var(--e4); }
+.editor-styles-wrapper .uleam-vista .rc-grande .rc-img { flex: 1 1 55%; max-width: none; margin: 0; }
+.editor-styles-wrapper .uleam-vista .rc-grande .rc-img img { width: 100%; height: auto; }
+.editor-styles-wrapper .uleam-vista .rc-grande .rc-info { flex: 1 1 45%; max-width: none; min-width: 0; }
+.editor-styles-wrapper .uleam-vista .rc-grande .rc-info h2 { font-size: clamp(26px, 2.6vw, 38px); margin: 0; }
+.editor-styles-wrapper .uleam-vista .rc-acciones { flex-direction: row; flex-wrap: wrap; }
+.editor-styles-wrapper .uleam-vista .rc-acciones a { pointer-events: none; }
