@@ -16,16 +16,21 @@ add_action( 'init', function () {
 		'supports'  => array( 'title' ),
 	) );
 	register_taxonomy( 'seccion', 'documento', array(
-		'labels'            => array( 'name' => 'Secciones', 'singular_name' => 'Sección' ),
+		'labels'            => array( 'name' => 'Secciones', 'singular_name' => 'Sección', 'add_new_item' => 'Añadir nueva sección', 'new_item_name' => 'Nombre de la nueva sección', 'parent_item' => 'Sección superior', 'parent_item_colon' => 'Sección superior:', 'search_items' => 'Buscar secciones', 'edit_item' => 'Editar sección', 'all_items' => 'Todas las secciones' ),
 		'hierarchical'      => true,
 		'public'            => false,
 		'show_ui'           => true,
 		'show_admin_column' => true,
+		'meta_box_cb'       => false, // la sección se elige en el formulario propio (documentos-admin.php)
 	) );
-	foreach ( DOC_SECCIONES as $slug => $nombre ) {
-		if ( ! term_exists( $slug, 'seccion' ) ) {
-			wp_insert_term( $nombre, 'seccion', array( 'slug' => $slug ) );
+	// Solo la primera vez: si el administrador borra una sección, no debe reaparecer.
+	if ( ! get_option( 'doc_secciones_base' ) ) {
+		foreach ( DOC_SECCIONES as $slug => $nombre ) {
+			if ( ! term_exists( $slug, 'seccion' ) ) {
+				wp_insert_term( $nombre, 'seccion', array( 'slug' => $slug ) );
+			}
 		}
+		update_option( 'doc_secciones_base', 1 );
 	}
 } );
 
@@ -37,23 +42,6 @@ function doc_url( $id ) {
 	}
 	return $url ?: (string) get_post_meta( $id, 'pdf_url', true ); // documento alojado en otro sitio (ej. normativas)
 }
-
-// Listado del admin: columnas Periodo/Año y PDF, y filtro por sección (son ~2.600 documentos).
-add_filter( 'manage_documento_posts_columns', function ( $c ) {
-	return array_slice( $c, 0, 2 ) + array( 'grupo' => 'Periodo / Año', 'pdf' => 'PDF' ) + $c;
-} );
-add_action( 'manage_documento_posts_custom_column', function ( $col, $id ) {
-	if ( 'grupo' === $col ) {
-		echo esc_html( get_post_meta( $id, 'grupo', true ) );
-	} elseif ( 'pdf' === $col && ( $u = doc_url( $id ) ) ) {
-		echo '<a href="' . esc_url( $u ) . '" target="_blank" rel="noopener">Ver</a>';
-	}
-}, 10, 2 );
-add_action( 'restrict_manage_posts', function ( $tipo ) {
-	if ( 'documento' === $tipo ) {
-		wp_dropdown_categories( array( 'taxonomy' => 'seccion', 'name' => 'seccion', 'value_field' => 'slug', 'show_option_none' => 'Todas las secciones', 'option_none_value' => '', 'selected' => sanitize_key( $_GET['seccion'] ?? '' ), 'hide_empty' => false ) );
-	}
-} );
 
 // Campos extra de cada sección (pestaña): orden e icono.
 const DOC_ICONOS_LISTA = array( 'users' => 'Personas', 'file-text' => 'Documento', 'scale' => 'Balanza', 'folder' => 'Carpeta', 'archive' => 'Archivo', 'calendar' => 'Calendario', 'graduation-cap' => 'Birrete', 'shield' => 'Escudo', 'star' => 'Estrella', 'bar-chart' => 'Gráfico', 'target' => 'Objetivo', 'eye' => 'Ojo' );
@@ -98,45 +86,6 @@ function doc_tipo( $d ) {
 	$t = get_post_meta( $d->ID, 'tipo', true );
 	return $t ?: ( false !== stripos( $d->post_title, 'resoluc' ) ? 'resolucion' : ( false !== stripos( $d->post_title, 'acta' ) ? 'acta' : 'otro' ) );
 }
-
-add_action( 'add_meta_boxes', function () {
-	add_meta_box( 'doc_datos', 'Archivo y periodo', function ( $post ) {
-		wp_nonce_field( 'doc_datos', 'doc_nonce' );
-		wp_enqueue_media();
-		$id  = (int) get_post_meta( $post->ID, 'pdf_id', true );
-		$url = doc_url( $post->ID );
-		global $wpdb;
-		$gs = $wpdb->get_col( "SELECT DISTINCT meta_value FROM $wpdb->postmeta WHERE meta_key = 'grupo' AND meta_value <> '' ORDER BY meta_value DESC" );
-		echo '<p><label><strong>Periodo o año</strong> (ej. "Periodo 2018 - 2020" o "Año 2021"). Agrupa los documentos en los filtros de la página.<br><input type="text" name="grupo" list="doc_grupos" value="' . esc_attr( get_post_meta( $post->ID, 'grupo', true ) ) . '" style="width:100%" required></label></p>';
-		echo '<datalist id="doc_grupos">';
-		foreach ( $gs as $g ) {
-			echo '<option value="' . esc_attr( $g ) . '">';
-		}
-		echo '</datalist>';
-		echo '<p><label><strong>Tipo</strong><br><select name="tipo">';
-		foreach ( DOC_TIPOS as $k => $l ) {
-			echo '<option value="' . esc_attr( $k ) . '"' . selected( get_post_meta( $post->ID, 'tipo', true ), $k, false ) . '>' . esc_html( $l ) . '</option>';
-		}
-		echo '</select></label></p>';
-		echo '<p><strong>PDF</strong><br><input type="hidden" name="pdf_id" id="pdf_id" value="' . esc_attr( $id ) . '">';
-		echo '<span id="pdf_nombre">' . ( $url ? '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html( basename( $url ) ) . '</a>' : 'Ninguno' ) . '</span> ';
-		echo '<button type="button" class="button" id="pdf_btn">' . ( $url ? 'Reemplazar PDF' : 'Seleccionar / subir PDF' ) . '</button></p>';
-		echo '<p><label><strong>o URL externa del documento</strong><br><input type="url" name="pdf_url" class="widefat" placeholder="https://…" value="' . esc_attr( get_post_meta( $post->ID, 'pdf_url', true ) ) . '"></label><br><small>Solo si el archivo está publicado en otro sitio y no se sube aquí.</small></p>';
-		echo '<script>document.getElementById("pdf_btn").onclick=function(){var m=wp.media({library:{type:"application/pdf"},multiple:false});m.on("select",function(){var a=m.state().get("selection").first().toJSON();document.getElementById("pdf_id").value=a.id;document.getElementById("pdf_nombre").textContent=a.filename;});m.open();};</script>';
-	}, 'documento' );
-} );
-
-add_action( 'save_post_documento', function ( $id ) {
-	if ( ! isset( $_POST['doc_nonce'] ) || ! wp_verify_nonce( $_POST['doc_nonce'], 'doc_datos' )
-		|| ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || ! current_user_can( 'edit_post', $id ) ) {
-		return;
-	}
-	update_post_meta( $id, 'grupo', sanitize_text_field( wp_unslash( $_POST['grupo'] ?? '' ) ) );
-	update_post_meta( $id, 'pdf_id', absint( $_POST['pdf_id'] ?? 0 ) );
-	update_post_meta( $id, 'pdf_url', esc_url_raw( wp_unslash( $_POST['pdf_url'] ?? '' ) ) );
-	$tipo = sanitize_key( $_POST['tipo'] ?? '' );
-	update_post_meta( $id, 'tipo', isset( DOC_TIPOS[ $tipo ] ) ? $tipo : '' );
-} );
 
 add_action( 'customize_register', function ( $c ) {
 	$c->add_setting( 'uleam_doc_anios_atras', array( 'default' => 2, 'sanitize_callback' => 'absint' ) );

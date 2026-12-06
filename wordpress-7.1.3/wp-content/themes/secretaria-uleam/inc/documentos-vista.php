@@ -100,7 +100,7 @@ add_shortcode( 'consejo', function ( $a ) {
 	$o  .= '<template class="doc-tpl"><li class="doc-fila">' . doc_arch() . '<span class="doc-t"><span></span><small></small></span>'
 		. '<span class="doc-acciones"><a class="btn pq doc-ver" target="_blank" rel="noopener">' . uleam_icon( 'eye' ) . '<span>' . esc_html( doc_txt( 'doc_ver' ) ) . '</span></a>'
 		. '<a class="btn azul pq doc-bajar" download>' . uleam_icon( 'download' ) . '<span>' . esc_html( doc_txt( 'doc_descargar' ) ) . '</span></a></span></li></template>';
-	$o .= '<div class="doc-tabs" role="tablist" aria-label="Apartados">';
+	$o .= '<div class="doc-tabs' . ( 1 === count( $terms ) ? ' doc-solo' : '' ) . '" role="tablist" aria-label="Apartados">'; // un solo apartado: sin pestañas
 	foreach ( $terms as $i => $t ) {
 		$o .= '<button type="button" role="tab" id="tab-' . esc_attr( $t->slug ) . '" aria-controls="' . esc_attr( $t->slug ) . '" aria-selected="false" tabindex="-1" data-nombre="' . esc_attr( $t->name ) . '">'
 			. '<span class="doc-tab-num">' . sprintf( '%02d', $i + 1 ) . '</span><span class="icono suave">' . uleam_icon( doc_icono( $t ) ) . '</span>'

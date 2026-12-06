@@ -49,6 +49,7 @@
 .doc-tipo select{height:100%;min-height:48px;border:1px solid var(--linea);border-radius:12px;background:#fff;padding:0 14px;font:inherit;color:var(--texto)}
 .doc-tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:2px solid var(--linea)}
 .doc-tabs [role=tab]{display:inline-flex;align-items:center;gap:8px;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:12px 16px;font-weight:600;font-size:15px;color:var(--gris)}
+.doc-tabs.doc-solo{display:none}
 .doc-tabs [role=tab] .ico{width:18px;height:18px}
 .doc-tabs [role=tab]:hover{color:var(--azul)}
 .doc-tabs [aria-selected=true]{color:var(--azul);border-bottom-color:var(--rojo)}

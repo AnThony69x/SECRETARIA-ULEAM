@@ -42,15 +42,21 @@
     var t = val('tipo'), r = val('razon');
     return r === 'discapacidad' || (t === 'estudiante' && c.dataset.e) || (r === 'beca' && c.dataset.b) ? 0 : +c.dataset.valor;
   };
-  var cant = function (c) { return Math.min(20, Math.max(1, parseInt(c.closest('.ficha-it').querySelector('.ficha-q input').value, 10) || 1)); };
+  var qin = function (c) { return c.closest('.ficha-it').querySelector('.ficha-q input'); };
+  var fijar = function (i, v) { var m = +i.dataset.max || 20; v = parseInt(v, 10); i.value = isNaN(v) ? 1 : Math.min(m, Math.max(1, v)); };
+  var cant = function (c) { fijar(qin(c), qin(c).value); return +qin(c).value; };
   var refrescar = function () {
     var r = val('razon');
     lista.hidden = !(val('tipo') && r); aviso.hidden = r !== 'discapacidad';
-    todos.forEach(function (c) { var u = unit(c), em = c.parentNode.querySelector('em'); if (em) em.textContent = u === null ? '' : u === 0 ? 'Sin costo' : '$' + u.toFixed(2); });
+    todos.forEach(function (c) { var u = unit(c), q = c.checked ? cant(c) : 1, em = c.parentNode.querySelector('em'); if (em) em.textContent = u === null ? '' : u === 0 ? 'Sin costo' : '$' + (u * q).toFixed(2) + (q > 1 ? ' (' + q + ' × $' + u.toFixed(2) + ')' : ''); });
     var libres = [].filter.call(todos, function (c) { return unit(c) === 0; }).map(function (c) { return c.nextElementSibling.textContent; });
     cobro.textContent = r !== 'discapacidad' && libres.length ? 'No tienen valor en esta solicitud: ' + libres.join('; ') + '.' : '';
   };
   f.querySelectorAll('input[name=tipo],input[name=razon]').forEach(function (r) { r.addEventListener('change', function () { err(r.name, ''); refrescar(); }); });
+  // Cantidad: solo dígitos de 1 a 20, con botones − y +; al desmarcar el documento vuelve a 1.
+  f.addEventListener('input', function (e) { var i = e.target; if (i.closest && i.closest('.ficha-q') && i.tagName === 'INPUT') { i.value = i.value.replace(/\D/g, '').slice(0, 2); if (i.value) { fijar(i, i.value); refrescar(); } } });
+  f.addEventListener('change', function (e) { var i = e.target; if (i.closest && i.closest('.ficha-q')) { fijar(i, i.value); refrescar(); } else if (i.name === 'docs[]') { if (!i.checked) qin(i).value = 1; refrescar(); } });
+  f.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-q]'); if (!b) return; var i = b.parentNode.querySelector('input'); fijar(i, (+i.value || 1) + +b.dataset.q); refrescar(); });
   refrescar();
   var cuenta = f.querySelector('#n-detalle');
   el.detalle.addEventListener('input', function () { cuenta.textContent = el.detalle.value.length + ' / 1000'; });

@@ -11,11 +11,18 @@ add_action( 'wp_enqueue_scripts', function () {
 
 	// CSS: todos los assets/css/NN-*.css por orden de nombre (NN fija la cascada). Un archivo nuevo se carga solo.
 	$prev = 'montserrat';
-	foreach ( glob( "$dir/assets/css/*.css" ) as $f ) {
+	$css = glob( "$dir/assets/css/*.css" );
+	if ( $hoja = uleam_hoja_colores( $css ) ) { // otra paleta: una sola hoja ya recoloreada
+		wp_enqueue_style( 'uleam-colores', $hoja, array( 'montserrat' ), null );
+		$prev = 'uleam-colores';
+		$css  = array();
+	}
+	foreach ( $css as $f ) {
 		$h = 'uleam-' . basename( $f, '.css' );
 		wp_enqueue_style( $h, "$uri/assets/css/" . basename( $f ), array( $prev ), filemtime( $f ) );
 		$prev = $h;
 	}
+	wp_add_inline_style( $prev, uleam_iconos_css() );
 
 	$prev = array();
 	foreach ( ULEAM_JS as $i => $n ) {

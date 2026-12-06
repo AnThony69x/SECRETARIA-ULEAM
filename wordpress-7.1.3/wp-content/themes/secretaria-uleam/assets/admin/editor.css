@@ -1,0 +1,55 @@
+/* Editor de páginas con el mismo aspecto que el sitio: el administrador ve tarjetas, títulos y colores reales mientras escribe. */
+.editor-styles-wrapper { font-family: var(--font-uleam); font-weight: 400; color: var(--texto); background: var(--fondo); font-size: 15px; line-height: 1.7; }
+.editor-styles-wrapper .is-root-container { max-width: var(--ancho-pagina); margin-inline: auto; padding: 0 var(--e2); }
+.editor-styles-wrapper .is-root-container > * { max-width: 100%; }
+
+/* Título de la página = banner azul del sitio, a todo el ancho; subtítulo y etiquetas (banner.js) van dentro */
+.editor-styles-wrapper .edit-post-visual-editor__post-title-wrapper, .editor-styles-wrapper .editor-visual-editor__post-title-wrapper { max-width: none; margin: 0 !important; padding: var(--e3) var(--e2); background: var(--grad-azul); border-bottom: 4px solid var(--rojo); }
+.editor-styles-wrapper .wp-block-post-title, .editor-post-title__input { max-width: var(--ancho-pagina); margin: 0 auto; padding: 0 var(--e2); font-family: var(--font-uleam); font-weight: 600; font-size: clamp(28px, 3.4vw, 38px); line-height: 1.2; color: #fff; background: none; border: 0; border-radius: 0; }
+.editor-styles-wrapper .wp-block-post-title::placeholder { color: rgba(255, 255, 255, .7); }
+
+.editor-styles-wrapper h2, .editor-styles-wrapper h3 { color: var(--azul); font-weight: 600; line-height: 1.25; }
+.editor-styles-wrapper p, .editor-styles-wrapper li { color: var(--gris); font-size: 15px; }
+.editor-styles-wrapper strong { color: var(--texto); font-weight: 600; }
+.editor-styles-wrapper a { color: var(--azul-medio); }
+.editor-styles-wrapper img { border-radius: var(--radio); }
+
+/* Tarjetas Misión/Visión: dos columnas como en el sitio, sin la animación de entrada */
+/* La cuadrícula va solo en el elemento que contiene directamente las tarjetas (varía según la versión del editor) */
+.editor-styles-wrapper :has(> .mv-tarjeta) { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--e3); }
+.editor-styles-wrapper .mv-tarjeta { animation: none; }
+.editor-styles-wrapper .mv-tarjeta h2 { margin-top: 0; }
+@media (max-width: 760px) { .editor-styles-wrapper :has(> .mv-tarjeta) { grid-template-columns: 1fr; } }
+
+/* Bloque de código ([consejo], [horario]…): se presenta como "contenido automático", no como código */
+.editor-styles-wrapper .wp-block-shortcode:not(.uleam-vista) { position: relative; background: var(--azul-cl); border: 2px dashed var(--azul); border-radius: var(--radio); padding: var(--e3); margin-block: var(--e3); }
+.editor-styles-wrapper .wp-block-shortcode:not(.uleam-vista)::before { content: "Aquí se muestra contenido automático (documentos, personal u horario). No borre este recuadro; para cambiar su contenido use los botones azules de arriba."; display: block; margin-bottom: var(--e1); color: var(--azul); font-weight: 600; font-size: 14px; }
+.editor-styles-wrapper .wp-block-shortcode .components-placeholder__label { display: none; }
+.editor-styles-wrapper .wp-block-shortcode textarea { min-height: 0; font-size: 12px; color: var(--gris); background: #fff; border: 1px solid var(--linea); }
+
+/* Título y contenido comparten el mismo ancho y borde (el título trae su propio contenedor angosto) */
+/* Sin el segundo borde del bloque de código */
+.editor-styles-wrapper .wp-block-shortcode .components-placeholder { background: transparent; border: 0; box-shadow: none; padding: 0; min-height: 0; outline: 0; }
+.editor-styles-wrapper .wp-block-shortcode .components-placeholder::before { display: none; }
+
+/* Tarjetas: el editor las centra y encoge (diseño "constrained"); aquí ocupan toda su columna como en el sitio */
+.editor-styles-wrapper .mv-pag > .mv-tarjeta { width: 100%; max-width: none; margin: 0 !important; }
+.editor-styles-wrapper .mv-tarjeta h2, .editor-styles-wrapper .mv-tarjeta .mv-kick { margin-left: 76px !important; max-width: calc(100% - 76px); }
+.editor-styles-wrapper .mv-tarjeta .mv-kick { margin-bottom: 0 !important; }
+.editor-styles-wrapper .mv-tarjeta ul { margin-left: 0 !important; }
+
+/* Bloques automáticos dibujados y banner de la página (assets/admin/bloques.js y banner.js) */
+.editor-styles-wrapper .uleam-vista { position: relative; outline: 1px dashed var(--azul-claro); outline-offset: 4px; margin-block: var(--e2); }
+.editor-styles-wrapper .uleam-vista .uleam-vista-nombre { display: inline-block; margin: 0 0 var(--e1); padding: 2px 12px; border-radius: 99px; background: var(--azul-cl); color: var(--azul); font-size: 12px; font-weight: 600; }
+.editor-styles-wrapper .uleam-vista .pes-panel ~ .pes-panel { display: none; }
+.editor-styles-wrapper .uleam-vista dialog { display: none; }
+.editor-styles-wrapper .uleam-banner-caja { max-width: var(--ancho-pagina); margin: 0 auto; padding: var(--e1) var(--e2) 0; }
+.editor-styles-wrapper .uleam-banner input { font-family: var(--font-uleam); background: transparent; border: 1px dashed transparent; border-radius: 6px; color: var(--blanco); }
+.editor-styles-wrapper .uleam-banner input::placeholder { color: rgba(255, 255, 255, .65); }
+.editor-styles-wrapper .uleam-banner input:hover, .editor-styles-wrapper .uleam-banner input:focus { border-color: var(--azul-claro); outline: 0; }
+.editor-styles-wrapper .uleam-banner .uleam-sub { width: 100%; font-size: 18px; font-style: italic; padding: 4px 0; margin-bottom: var(--e2); }
+.editor-styles-wrapper .uleam-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.editor-styles-wrapper .uleam-chips label { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 99px; background: rgba(255, 255, 255, .1); }
+.editor-styles-wrapper .uleam-chips label.vacio { border-style: dashed; opacity: .75; }
+.editor-styles-wrapper .uleam-chips svg { width: 15px; height: 15px; fill: none; stroke: var(--azul-claro); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.editor-styles-wrapper .uleam-chips input { font-size: 13px; font-weight: 600; }

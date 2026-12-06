@@ -178,7 +178,7 @@ add_shortcode( 'ficha', function () {
 	foreach ( ficha_lineas() as $d => $v ) { // valor y exenciones viajan solo para mostrarlos; el servidor los recalcula
 		$c    = ficha_clave( $d );
 		$esc  = '<div class="ficha-it"><label class="ficha-chk"><input type="checkbox" name="docs[]" value="' . $c . '"' . ( null !== $v ? ' data-valor="' . esc_attr( $v ) . '"' : '' ) . ( in_array( $c, $est, true ) ? ' data-e="1"' : '' ) . ( in_array( $c, $bec, true ) ? ' data-b="1"' : '' ) . '><span>' . esc_html( $d ) . '</span><em>' . ( null !== $v ? '$' . number_format( $v, 2 ) : '' ) . '</em></label>';
-		$esc .= '<label class="ficha-q">Cantidad <input type="number" name="cant[' . $c . ']" value="1" min="1" max="' . FICHA_MAX_CANT . '" inputmode="numeric"></label></div>';
+		$esc .= '<div class="ficha-q" role="group" aria-label="Cantidad de ' . esc_attr( $d ) . '"><span>Cantidad</span><span class="ficha-step"><button type="button" data-q="-1" aria-label="Una menos">−</button><input type="text" name="cant[' . $c . ']" value="1" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Cantidad (1 a ' . FICHA_MAX_CANT . ')" data-max="' . FICHA_MAX_CANT . '"><button type="button" data-q="1" aria-label="Una más">+</button></span><small>máx. ' . FICHA_MAX_CANT . '</small></div></div>';
 		if ( ++$k <= $vis ) {
 			$chks .= $esc;
 		} else {

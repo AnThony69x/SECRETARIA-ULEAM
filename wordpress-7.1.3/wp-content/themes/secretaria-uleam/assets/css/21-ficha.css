@@ -35,9 +35,14 @@
 .ficha-opc{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .ficha-opc .ficha-chk{align-items:center;min-height:48px;font-weight:600}
 .ficha-it{display:grid;gap:6px;align-content:start}
-.ficha-q{display:none;align-items:center;gap:8px;padding-left:12px;color:var(--gris);font-size:14px}
+.ficha-q{display:none;align-items:center;gap:10px;padding-left:12px;color:var(--gris);font-size:14px}
+.ficha-q small{font-size:12px}
 .ficha-it:has(input[type=checkbox]:checked) .ficha-q{display:flex}
-.ficha .ficha-q input{width:76px;min-height:40px;padding:6px 10px;border:1px solid var(--linea);border-radius:10px;background:var(--fondo);font:inherit;color:var(--texto)}
+.ficha-step{display:inline-flex;align-items:center;border:1px solid var(--linea);border-radius:10px;background:var(--fondo);overflow:hidden}
+.ficha-step button{width:40px;height:40px;border:0;background:#fff;color:var(--azul);font:600 20px/1 var(--font-uleam);cursor:pointer}
+.ficha-step button:hover{background:var(--azul-cl)}
+.ficha .ficha-step input{width:48px;min-height:40px;padding:0;border:0;border-inline:1px solid var(--linea);border-radius:0;background:#fff;text-align:center;font:600 15px var(--font-uleam);color:var(--texto)}
+.ficha-step :focus-visible{outline:2px solid var(--azul-claro);outline-offset:-2px}
 .ficha-aviso{grid-column:1/-1;margin:0;padding:12px 16px;border-left:4px solid var(--azul);border-radius:10px;background:var(--azul-cl);color:var(--azul-osc);font-size:14px;font-weight:600}
 .ficha-cobro:empty{display:none}
 @keyframes ficha-precio{from{opacity:0;transform:translateX(-4px)}}

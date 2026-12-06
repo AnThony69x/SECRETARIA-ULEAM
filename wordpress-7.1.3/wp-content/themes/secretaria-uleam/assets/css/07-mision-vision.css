@@ -54,6 +54,7 @@
   .pilares>.wp-block-group__inner-container{grid-template-columns:1fr}
 }
 .mv-pag>.wp-block-group__inner-container{gap:var(--e3)}
+.mv-tarjeta:only-child{grid-column:1/-1} /* una sola tarjeta (ej. Criterios institucionales) ocupa todo el ancho */
 .pilares-sec{margin-top:var(--e4)}
 .pilares>.wp-block-group__inner-container{gap:var(--e2)}
 @media(prefers-reduced-motion:reduce){.pilar{transition:none}.pilar:hover{transform:none}}
