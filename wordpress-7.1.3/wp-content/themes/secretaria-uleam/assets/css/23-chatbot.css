@@ -56,7 +56,7 @@
 .cb-form button{width:48px;border:0;background:none;color:var(--azul);cursor:pointer;display:grid;place-items:center}
 .cb-form button svg{width:20px;height:20px}
 .cb button:focus-visible{outline:3px solid var(--azul-claro);outline-offset:2px}
-@media(max-width:720px){.cb-figura{right:0;bottom:calc(100% + 6px);margin-right:0;width:78px;height:117px}} /* sin hueco al lado: se muestra encima del chat */
+@media(max-width:720px){.cb-figura{display:none}} /* en el teléfono no hay sitio para el cuerpo entero: solo queda la cabeza junto al botón (con el chat cerrado) */
 @media(max-width:560px){.cb-btn span{display:none}.cb-btn{width:52px;height:52px;margin-bottom:27px;padding:0;justify-content:center}}
 .cb-typing{display:inline-flex;gap:4px;padding:4px 0}
 .cb-typing i{width:7px;height:7px;border-radius:50%;background:var(--azul-claro);animation:cb-punto 1s infinite}
