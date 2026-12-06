@@ -114,8 +114,8 @@ function cb_adm_validar( $p ) {
 	}
 	if ( current_user_can( 'manage_options' ) && isset( $p['api'] ) ) { // la conexión con el agente es solo del administrador
 		$url = trim( (string) ( $p['api']['url'] ?? '' ) );
-		if ( '' !== $url && ( ! wp_http_validate_url( $url ) || ! preg_match( '#^https?://#i', $url ) ) ) {
-			$e[] = 'API del agente: escribe una dirección https:// válida y accesible.';
+		if ( '' !== $url && ( ! wp_http_validate_url( $url ) || ! preg_match( '#^https://#i', $url ) ) ) {
+			$e[] = 'API del agente: escribe una dirección https:// válida (no se aceptan http:// ni direcciones internas).';
 		}
 		$c['api'] = array( 'url' => esc_url_raw( $url ), 'clave' => isset( $p['api']['clave'] ) ? mb_substr( sanitize_text_field( (string) $p['api']['clave'] ), 0, 200 ) : null, 'borrar_clave' => ! empty( $p['api']['borrar_clave'] ) );
 	}
@@ -192,7 +192,11 @@ add_action( 'rest_api_init', function () {
 	register_rest_route( 'uleam/v1', '/asistente-config', array(
 		array( 'methods' => 'GET', 'permission_callback' => $permiso, 'callback' => 'cb_adm_leer' ),
 		array( 'methods' => 'POST', 'permission_callback' => $permiso, 'callback' => function ( $req ) {
-			list( $c, $e ) = cb_adm_validar( (array) $req->get_json_params() );
+			$p = (array) $req->get_json_params();
+			if ( ! isset( $p['textos'], $p['faqs'], $p['gestos'], $p['cabeza'] ) ) { // un envío incompleto restablecería el avatar y mandaría las preguntas a la papelera
+				return new WP_Error( 'asistente_datos', 'Faltan datos del asistente. Recarga la pantalla e inténtalo de nuevo.', array( 'status' => 400 ) );
+			}
+			list( $c, $e ) = cb_adm_validar( $p );
 			if ( $e ) {
 				return new WP_Error( 'asistente_datos', implode( ' ', array_slice( $e, 0, 4 ) ), array( 'status' => 400, 'errores' => $e ) );
 			}

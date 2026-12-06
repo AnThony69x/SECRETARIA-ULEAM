@@ -6,6 +6,8 @@
 const FICHA_ADM_MAX_DOCS  = 80;
 const FICHA_ADM_MAX_PAGOS = 10;
 // Claves que se editan como texto suelto (el resto —documentos, exenciones y cuentas— tiene su editor propio).
+// Dónde y cómo se paga (cuentas, correos y textos del flujo): solo quien administra (manage_options); el «Editor de la dirección» los ve pero no los cambia.
+const FICHA_ADM_SOLO_ADMIN = array( 'ficha_pagos', 'ficha_correo_fin', 'ficha_correo_cc', 'ficha_flujo', 'ficha_disc_aviso', 'ficha_pago_intro', 'ficha_pago_nota' );
 const FICHA_ADM_PROPIAS = array( 'ficha_docs', 'ficha_exentos_est', 'ficha_exentos_beca', 'ficha_pagos' );
 
 // Pantalla «Ficha» del menú de wp-admin (el mismo editor, sin ventana, ocupando la página; «Solicitudes» cuelga de ella, ver ficha-envio.php).
@@ -48,7 +50,7 @@ function ficha_adm_leer() {
 			$txt[ $k ] = array( 'etiqueta' => $d[0], 'tipo' => $d[2], 'valor' => ficha_mod( $k ) );
 		}
 	}
-	return array( 'docs' => $docs, 'pagos' => $pagos, 'textos' => $txt, 'max' => ficha_max_cant() );
+	return array( 'docs' => $docs, 'pagos' => $pagos, 'textos' => $txt, 'max' => ficha_max_cant(), 'admin' => current_user_can( 'manage_options' ) );
 }
 
 // Valida lo recibido. Devuelve array( ajustes a guardar, errores ).
@@ -122,6 +124,10 @@ function ficha_adm_validar( $p ) {
 	}
 	if ( isset( $set['ficha_visibles'] ) && ( ! ctype_digit( $set['ficha_visibles'] ) || (int) $set['ficha_visibles'] < 1 || (int) $set['ficha_visibles'] > 50 ) ) {
 		$e[] = 'Documentos visibles al inicio: un número entre 1 y 50.';
+	}
+	if ( ! current_user_can( 'manage_options' ) ) {
+		$set = array_diff_key( $set, array_flip( FICHA_ADM_SOLO_ADMIN ) ); // se ignoran: lo guardado no cambia
+		$e   = array_values( array_filter( $e, fn( $x ) => ! str_contains( $x, 'Cuenta de pago' ) && ! str_contains( $x, 'orreo' ) ) );
 	}
 	return array( $set, $e );
 }

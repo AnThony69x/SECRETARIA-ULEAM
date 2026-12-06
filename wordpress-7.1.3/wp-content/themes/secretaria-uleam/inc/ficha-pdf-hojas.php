@@ -2,7 +2,7 @@
 // Arma las dos hojas del PDF de la ficha (inc/ficha-pdf.php) y lo entrega con un enlace firmado por solicitud.
 
 function ficha_pdf_url( $id ) {
-	$exp = time() + DAY_IN_SECONDS; // el PDF lleva datos personales: el enlace caduca
+	$exp = time() + HOUR_IN_SECONDS; // el PDF lleva datos personales: el enlace caduca
 	return add_query_arg( array( 'action' => 'uleam_ficha_pdf', 'id' => (int) $id, 'exp' => $exp, 'sig' => wp_hash( "ficha-pdf|$id|$exp" ) ), admin_url( 'admin-ajax.php' ) );
 }
 
@@ -205,6 +205,7 @@ function ficha_pdf_entregar() {
 	header( 'Content-Type: application/pdf' );
 	header( 'Content-Disposition: attachment; filename="ficha-' . sprintf( '%03d', (int) get_post_meta( $id, 'ficha_n', true ) ) . '.pdf"' );
 	header( 'X-Content-Type-Options: nosniff' );
+	header( 'Referrer-Policy: no-referrer' );
 	echo ficha_pdf( $id ); // phpcs:ignore WordPress.Security.EscapeOutput
 	exit;
 }

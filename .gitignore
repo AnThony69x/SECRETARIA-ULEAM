@@ -24,3 +24,12 @@
 
 # Exportaciones de base de datos para el despliegue (llevan usuarios y correos)
 /despliegue/salida/
+
+# Respaldos y copias del sitio (llevan la base de datos con cédulas y usuarios), capturas, manual y zips
+/backup/
+/wordpress-7.1.3/wp-content/wpvividbackups/
+/wordpress-7.1.3/wp-content/wpvivid_staging/
+/wordpress-7.1.3/wp-content/plugins/wpvivid-backuprestore/
+/Capturas-*/
+/MANUAL-DE-USO-*.pdf
+*.zip

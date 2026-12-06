@@ -62,9 +62,9 @@ add_action( 'customize_register', function ( $c ) {
 		$c->add_setting( $k, array( 'default' => $d[1], 'sanitize_callback' => 'sanitize_text_field' ) );
 	}
 	foreach ( CB_GESTOS as $k => $d ) {
-		$c->add_setting( "cb_gesto_$k", array( 'default' => get_theme_file_uri( $d[1] ), 'sanitize_callback' => 'esc_url_raw' ) );
+		$c->add_setting( "cb_gesto_$k", array( 'default' => get_theme_file_uri( $d[1] ), 'sanitize_callback' => fn( $u ) => cb_adm_imagen( $u ) ?: '' ) );
 	}
-	$c->add_setting( 'cb_cabeza', array( 'default' => get_theme_file_uri( CB_CABEZA ), 'sanitize_callback' => 'esc_url_raw' ) );
+	$c->add_setting( 'cb_cabeza', array( 'default' => get_theme_file_uri( CB_CABEZA ), 'sanitize_callback' => fn( $u ) => cb_adm_imagen( $u ) ?: '' ) );
 	$c->add_setting( 'cb_api_url', array( 'default' => '', 'sanitize_callback' => 'esc_url_raw' ) );
 	$c->add_setting( 'cb_api_key', array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ) );
 } );
@@ -142,6 +142,8 @@ function cb_agente( $msg, $hist ) {
 	$key = defined( 'ULEAM_CB_KEY' ) ? ULEAM_CB_KEY : get_theme_mod( 'cb_api_key', '' ); // la constante de wp-config.php evita guardar la clave en la base
 	$res = wp_remote_post( $url, array(
 		'timeout' => 20,
+		'reject_unsafe_urls' => true, // sin destinos internos
+		'redirection' => 0,
 		'headers' => array( 'Content-Type' => 'application/json' ) + ( $key ? array( 'Authorization' => 'Bearer ' . $key ) : array() ),
 		'body'    => wp_json_encode( array( 'message' => $msg, 'history' => $hist ) ),
 	) );
@@ -171,7 +173,7 @@ function cb_cupo( $k, $max, $seg = 60 ) {
 }
 
 function cb_responder( WP_REST_Request $r ) {
-	$msg = mb_substr( sanitize_textarea_field( (string) $r->get_param( 'message' ) ), 0, 500 );
+	$msg = mb_substr( sanitize_textarea_field( is_string( $r->get_param( 'message' ) ) ? $r->get_param( 'message' ) : '' ), 0, 500 );
 	if ( '' === $msg ) return new WP_Error( 'cb_vacio', cb_txt( 'cb_error' ), array( 'status' => 400 ) );
 	// Límite por IP (60/min) y total (600/min): conversar con calma no bloquea, pero nadie satura el buscador ni la cuota del agente.
 	if ( ! cb_cupo( 'cb_rl_' . md5( uleam_ip() ), 60 ) || ! cb_cupo( 'cb_rl_total', 600 ) ) return new WP_Error( 'cb_limite', cb_txt( 'cb_limite' ), array( 'status' => 429 ) );
@@ -184,7 +186,7 @@ function cb_responder( WP_REST_Request $r ) {
 			return array( 'reply' => esc_html( cb_txt( 'cb_sin_arch' ) ), 'docs' => array(), 'links' => array( array( 't' => 'Documentos: actas y resoluciones', 'u' => esc_url_raw( cb_url_con( 'consejo' ) ) ) ), 'docs_txt' => '' );
 		}
 	}
-	$hist = array_slice( array_map( fn( $h ) => array( 'role' => 'bot' === ( $h['role'] ?? '' ) ? 'assistant' : 'user', 'content' => mb_substr( sanitize_text_field( $h['content'] ?? '' ), 0, 500 ) ), (array) $r->get_param( 'history' ) ), -10 );
+	$hist = array_map( fn( $h ) => array( 'role' => is_array( $h ) && 'bot' === ( $h['role'] ?? '' ) ? 'assistant' : 'user', 'content' => mb_substr( sanitize_text_field( is_array( $h ) && is_string( $h['content'] ?? null ) ? $h['content'] : '' ), 0, 500 ) ), array_slice( (array) $r->get_param( 'history' ), -10 ) );
 	$faqs  = get_posts( array( 'post_type' => 'faq', 'numberposts' => -1, 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'ASC' ) ) );
 	$kw    = cb_palabras( $msg );
 	$sab   = cb_saber_buscar( $msg ); // conocimiento del sitio: páginas, personal, horario, ficha, sistemas

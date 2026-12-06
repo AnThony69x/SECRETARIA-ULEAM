@@ -17,6 +17,8 @@
     textos: ['ficha_titulo', 'ficha_subtitulo', 'ficha_nota', 'ficha_aviso', 'ficha_ok', 'ficha_visibles', 'ficha_pago_intro', 'ficha_pago_nota', 'ficha_requisitos'],
     encabezado: ['ficha_nombre', 'ficha_codigo', 'ficha_proc', 'ficha_revision', 'ficha_inst']
   };
+  var PROTEGIDAS = ['ficha_correo_fin', 'ficha_correo_cc', 'ficha_flujo', 'ficha_disc_aviso', 'ficha_pago_intro', 'ficha_pago_nota']; // solo el administrador (igual que en el servidor)
+  function notaAdmin() { return el('p', { className: 'uleam-ficha-nota-admin', role: 'note' }, 'Solo el administrador puede cambiar lo relacionado con el pago (cuentas, correos y textos del flujo). Aquí puedes verlo.'); }
   var CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   function clon(o) { return JSON.parse(JSON.stringify(o)); }
@@ -154,7 +156,7 @@
   function Pagos(p) {
     var d = p.datos;
     function pago(i, c) { var a = d.pagos.slice(); a[i] = Object.assign({}, a[i], c); p.cambiar({ pagos: a }); }
-    return el('div', null,
+    return el('fieldset', { disabled: !d.admin, className: 'uleam-ficha-solo' }, !d.admin ? notaAdmin() : null,
       el('p', { className: 'uleam-ficha-ayuda' }, 'Cuentas que aparecen en la ficha y en el PDF para hacer el pago.'),
       d.pagos.map(function (x, i) {
         return el('div', { key: i, className: 'uleam-ficha-pago' },
@@ -167,12 +169,13 @@
   }
 
   function Textos(p) {
-    return el('div', { className: 'uleam-ficha-rejilla' }, GRUPOS[p.clave].map(function (k) {
+    var bloqueada = function (k) { return !p.datos.admin && PROTEGIDAS.indexOf(k) >= 0; };
+    return el('div', { className: 'uleam-ficha-rejilla' }, (!p.datos.admin && GRUPOS[p.clave].some(bloqueada)) ? el('div', { className: 'ancho' }, notaAdmin()) : null, GRUPOS[p.clave].map(function (k) {
       var c = p.datos.textos[k]; if (!c) return null;
       function poner(v) { var t = clon(p.datos.textos); t[k].valor = v; p.cambiar({ textos: t }); }
       return c.tipo === 'textarea'
-        ? el(C.TextareaControl, { key: k, className: 'ancho', label: c.etiqueta, value: c.valor, rows: 5, onChange: poner, __nextHasNoMarginBottom: true })
-        : el(C.TextControl, { key: k, label: c.etiqueta, type: c.tipo === 'email' ? 'email' : 'text', value: c.valor, onChange: poner, __nextHasNoMarginBottom: true });
+        ? el(C.TextareaControl, { key: k, className: 'ancho', label: c.etiqueta, value: c.valor, rows: 5, disabled: bloqueada(k), onChange: poner, __nextHasNoMarginBottom: true })
+        : el(C.TextControl, { key: k, label: c.etiqueta, type: c.tipo === 'email' ? 'email' : 'text', value: c.valor, disabled: bloqueada(k), onChange: poner, __nextHasNoMarginBottom: true });
     }));
   }
 

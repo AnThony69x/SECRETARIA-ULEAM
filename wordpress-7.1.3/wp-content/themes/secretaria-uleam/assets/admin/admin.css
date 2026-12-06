@@ -254,3 +254,5 @@
 .uleam-ficha-maxcant { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 16px; padding: 14px 18px; border: 1px solid var(--dx-linea); border-radius: 10px; background: var(--dx-azul-cl); }
 .uleam-ficha-maxcant .components-base-control { width: 150px; }
 .uleam-ficha-maxcant p { flex: 1 1 280px; margin: 0; color: #50575e; font-size: 13px; }
+.uleam-ficha-solo { margin: 0; padding: 0; border: 0; min-width: 0; }
+.uleam-ficha-nota-admin { margin: 0 0 14px; padding: 10px 14px; border-left: 4px solid var(--dx-azul); border-radius: 8px; background: var(--dx-azul-cl); color: var(--dx-azul); font-size: 13px; font-weight: 600; }
