@@ -17,6 +17,9 @@ function ficha_pdf_cab( $p, $pag, $codigo ) {
 		$p->logo( $logo );
 	}
 	$p->imagen( 40, 28, 133, 40.5 ); // proporción 912x278 del logo
+	if ( ! empty( $GLOBALS['ficha_pdf_prueba'] ) ) { // vista previa del editor: no es una solicitud real
+		$p->texto( 40, 18, 'VISTA PREVIA · DATOS DE EJEMPLO, NO ES UNA SOLICITUD', 7.5, true, '#DB1D1F' );
+	}
 	$p->texto( 555, 44, mb_strtoupper( ficha_mod( 'ficha_inst' ) ), 10.5, true, FICHA_AZ, true );
 	$p->texto( 555, 59, get_bloginfo( 'name' ), 9, false, FICHA_GR, true );
 	$p->linea( 40, 78, 555, 78, FICHA_AZ, 2 );
@@ -57,9 +60,10 @@ function ficha_pdf_fila( $p, $y, $etq, $val, $h = 22, $x = 40, $w = 515, $we = 1
 	$p->texto( $x + $we + 8, $y + $h / 2 + 3.5, $val, 10 );
 }
 
-function ficha_pdf( $id ) {
-	$d      = get_post_meta( $id, 'ficha_datos', true ) ?: array();
-	$n      = (int) get_post_meta( $id, 'ficha_n', true );
+// $datos y $num solo se pasan en la vista previa del editor (datos de ejemplo); una solicitud real los lee de su registro.
+function ficha_pdf( $id, $datos = null, $num_n = null ) {
+	$d      = $datos ?? ( get_post_meta( $id, 'ficha_datos', true ) ?: array() );
+	$n      = $num_n ?? (int) get_post_meta( $id, 'ficha_n', true );
 	$p      = new Ficha_PDF();
 	$c      = ficha_mod( 'ficha_codigo' ); // el código es fijo; el consecutivo va solo en el No.
 	$num    = ficha_num( $n );

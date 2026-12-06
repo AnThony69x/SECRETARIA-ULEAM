@@ -174,11 +174,13 @@ require get_template_directory() . "/inc/ficha.php";
 require get_template_directory() . "/inc/ficha-envio.php";
 require get_template_directory() . "/inc/ficha-pdf.php";
 require get_template_directory() . "/inc/ficha-pdf-hojas.php";
+require get_template_directory() . "/inc/ficha-admin.php";
 
 // Búsqueda con documentos, página 404 y datos para buscadores y redes.
 require get_template_directory() . "/inc/busqueda.php";
 require get_template_directory() . "/inc/chatbot.php";
 require get_template_directory() . "/inc/chatbot-saber.php";
+require get_template_directory() . "/inc/chatbot-admin.php";
 require get_template_directory() . "/inc/buscar-archivos.php";
 require get_template_directory() . "/inc/seo.php";
 

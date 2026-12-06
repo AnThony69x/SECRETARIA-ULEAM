@@ -55,6 +55,8 @@
 
   function Automatico(props) {
     var s = leer(props.attributes.text), g = D.guia[s.tag] || { ayuda: '', acciones: [] };
+    var ver = wp.element.useState(0), recarga = ver[1]; // al guardar la ficha, el bloque se vuelve a dibujar con los datos nuevos
+    wp.element.useEffect(function () { var f = function () { recarga(function (n) { return n + 1; }); }; window.addEventListener('uleam-ficha-guardada', f); return function () { window.removeEventListener('uleam-ficha-guardada', f); }; }, []);
     function poner(cambios) {
       var a = Object.assign({}, s.a, cambios);
       props.setAttributes({ text: escribir(s.tag, a) });
@@ -69,7 +71,7 @@
         g.acciones.length ? el('p', { className: 'uleam-vista-acciones' }, el('span', null, 'Agregar contenido:'), g.acciones.map(function (x) {
           return el('a', { key: x.url, href: x.url, target: '_blank', rel: 'noopener', className: 'uleam-subir' }, x.texto);
         })) : null,
-        el(C.Disabled, null, el(Vista, { block: 'uleam/vista', attributes: { codigo: props.attributes.text } }))));
+        el(C.Disabled, null, el(Vista, { key: ver[0], block: 'uleam/vista', attributes: { codigo: props.attributes.text } }))));
   }
 
   wp.hooks.addFilter('editor.BlockEdit', 'uleam/automaticos', wp.compose.createHigherOrderComponent(function (Original) {

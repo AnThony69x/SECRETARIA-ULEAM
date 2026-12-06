@@ -3,13 +3,21 @@
   var boton = document.getElementById('toggle');
   var menu = document.getElementById('menu');
   if (boton && menu) {
-    var iconos = { menu: boton.innerHTML, cerrar: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>' };
-    boton.addEventListener('click', function () {
-      var abierto = menu.classList.toggle('abierto');
+    var iconos = { menu: boton.innerHTML, cerrar: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Cerrar</span>' };
+    var poner = function (abierto) {
+      var barra = boton.closest('.navbar-wrap'); // el panel ocupa lo que queda de pantalla bajo la barra
+      if (abierto) barra.style.setProperty('--menu-top', barra.getBoundingClientRect().bottom + 'px');
+      menu.classList.toggle('abierto', abierto);
       boton.setAttribute('aria-expanded', abierto);
       boton.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
       boton.innerHTML = abierto ? iconos.cerrar : iconos.menu;
+    };
+    boton.addEventListener('click', function () { poner(!menu.classList.contains('abierto')); });
+    document.addEventListener('click', function (e) { // tocar fuera (el fondo atenuado) lo cierra
+      if (menu.classList.contains('abierto') && !menu.contains(e.target) && !boton.contains(e.target) && !e.composedPath().includes(boton)) poner(false);
     });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.classList.contains('abierto')) { poner(false); boton.focus(); } });
+    window.matchMedia('(max-width:860px)').addEventListener('change', function () { poner(false); });
   }
   // Los títulos de sección del menú (enlace "#" con submenú) no son páginas: sin href no añaden "#" a la URL.
   if (!menu) return;

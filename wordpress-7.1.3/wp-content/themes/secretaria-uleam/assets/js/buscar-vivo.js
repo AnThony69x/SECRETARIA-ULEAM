@@ -1,14 +1,19 @@
 // Buscador del encabezado con resultados en vivo: al escribir 2 o más letras muestra los mejores archivos (con Ver y Descargar) y páginas.
 // Enter sigue yendo a la página de resultados. Teclado: ↓ entra a la lista, ↑↓ se mueven, Esc cierra y vuelve al campo.
 (function () {
-  var f = document.querySelector('form.buscar');
-  if (!f || !window.fetch || !window.AbortController) return;
+  if (!window.fetch || !window.AbortController) return;
+  document.querySelectorAll('form.buscar').forEach(vivo);
+
+  function vivo(f) {
   var inp = f.querySelector('input[type=search]'), api = f.dataset.api, panel = document.createElement('div'), t = 0, ctl = null, ult = '';
-  panel.id = 'bus-sug'; panel.className = 'bus-sug'; panel.hidden = true; panel.setAttribute('role', 'region'); panel.setAttribute('aria-label', 'Resultados sugeridos');
+  panel.id = 'bus-sug-' + (f.className.match(/buscar-\w+/) || ['x'])[0]; panel.className = 'bus-sug'; panel.hidden = true; panel.setAttribute('role', 'region'); panel.setAttribute('aria-label', 'Resultados sugeridos');
   var estado = document.createElement('p'); estado.className = 'sr'; estado.setAttribute('role', 'status'); estado.setAttribute('aria-live', 'polite'); // anuncia cuántos hay
   f.appendChild(panel); f.appendChild(estado);
 
-  function abrir(v) { panel.hidden = !v; inp.setAttribute('aria-expanded', v ? 'true' : 'false'); }
+  function abrir(v) {
+    panel.hidden = !v; inp.setAttribute('aria-expanded', v ? 'true' : 'false');
+    if (v && window.matchMedia('(max-width:860px)').matches) panel.style.top = (f.getBoundingClientRect().bottom + 8) + 'px'; // en el móvil el panel es fijo: se coloca bajo la barra
+  }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function titulo(txt) { return el('h2', 'bus-sug-t', txt); }
 
@@ -70,4 +75,5 @@
   f.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { abrir(false); inp.focus(); } });
   document.addEventListener('click', function (e) { if (!f.contains(e.target)) abrir(false); });
   f.addEventListener('focusout', function (e) { if (e.relatedTarget && !f.contains(e.relatedTarget)) abrir(false); });
+  }
 })();

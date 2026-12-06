@@ -7,9 +7,10 @@ function uleam_guia_bloques() {
 	$doc = array( 'Documentos del Consejo', 'Esta lista se arma sola con los documentos subidos. Para agregar uno, súbalo desde Documentos.', array( 'Subir un documento' => 'post-new.php?post_type=documento', 'Subir varios' => 'edit.php?post_type=documento&page=doc-varios', 'Ver todos' => 'edit.php?post_type=documento' ) );
 	$bib = array( 'Biblioteca de archivos', 'Busca y muestra los documentos ya subidos. Para agregar uno, súbalo desde Documentos; sus textos se cambian en las opciones del bloque.', $doc[2] );
 	$rc  = array( 'Informes de rendición de cuentas', 'Se arma solo con los informes subidos en Documentos, sección «Informes anuales». Para agregar uno, súbalo desde Documentos.', array( 'Subir un informe' => 'post-new.php?post_type=documento', 'Ver todos' => 'edit.php?post_type=documento' ) );
+	$fic = array( 'Ficha de requerimiento', 'La ficha se arma sola. Sus documentos, valores, cuentas de pago, correos y textos se editan en el menú «Ficha» (botón de abajo), y las solicitudes llegan a «Solicitudes».', array_merge( current_user_can( 'edit_theme_options' ) ? array( 'Editar la ficha' => FICHA_PANTALLA ) : array(), current_user_can( 'manage_options' ) ? array( 'Ver solicitudes' => 'edit.php?post_type=solicitud' ) : array() ) );
 	$per = array( 'Equipo de personal', 'Se arma solo con las personas registradas. Agregue o edite personas desde Personal.', array( 'Añadir persona' => 'post-new.php?post_type=persona', 'Ver personal' => 'edit.php?post_type=persona' ) );
 	$apa = array( 'Contenido automático', 'Los textos de esta sección se cambian en Apariencia → Personalizar (no en esta página).', array( 'Abrir el personalizador' => 'customize.php' ) );
-	return array( 'consejo' => $doc, 'organigrama' => $per, 'equipo' => $per, 'horario' => $apa, 'ficha' => $apa, 'accesos' => $apa, 'rendicion' => $rc, 'biblioteca' => $bib, 'enlaces' => array( 'Tarjetas de enlaces', 'Las tarjetas salen del menú elegido. Cámbielas en Apariencia → Menús.', array( 'Editar menús' => 'nav-menus.php' ) ) );
+	return array( 'consejo' => $doc, 'organigrama' => $per, 'equipo' => $per, 'horario' => $apa, 'ficha' => $fic, 'accesos' => $apa, 'rendicion' => $rc, 'biblioteca' => $bib, 'enlaces' => array( 'Tarjetas de enlaces', 'Las tarjetas salen del menú elegido. Cámbielas en Apariencia → Menús.', array( 'Editar menús' => 'nav-menus.php' ) ) );
 }
 
 function uleam_guia_de( $contenido ) {
@@ -67,7 +68,8 @@ add_action( 'wp_dashboard_setup', function () {
 			array( 'Horario y datos de contacto', 'Apariencia → Personalizar', 'customize.php' ),
 			array( 'Imágenes del inicio', 'Slides de la portada', 'edit.php?post_type=slide' ),
 			array( 'Solicitudes de ficha', 'Ver las fichas generadas', 'edit.php?post_type=solicitud', 'manage_options' ),
-			array( 'Precios y exenciones de la ficha', 'Valores, becas y correos del flujo', 'customize.php?autofocus[section]=uleam_ficha', 'edit_theme_options' ),
+			array( 'Editar la ficha de requerimiento', 'Documentos, valores, pagos y textos', FICHA_PANTALLA, 'edit_theme_options' ),
+			array( 'Asistente virtual', 'Mensajes, preguntas y avatar del chat', 'admin.php?page=uleam-asistente', 'edit_theme_options' ),
 			array( 'Colores, logo y favicon', 'Paleta y emblema del sitio', 'customize.php?autofocus[section]=uleam_colores', 'edit_theme_options' ),
 		);
 		echo '<div class="dx-inicio">';

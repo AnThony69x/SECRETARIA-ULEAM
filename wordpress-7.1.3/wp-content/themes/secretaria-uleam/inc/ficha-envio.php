@@ -5,8 +5,8 @@
 add_action( 'init', function () {
 	$admin = 'manage_options'; // los datos incluyen cédulas: solo administradores ven y editan las solicitudes
 	register_post_type( 'solicitud', array(
-		'labels' => array( 'name' => 'Solicitudes', 'singular_name' => 'Solicitud', 'menu_name' => 'Solicitudes de ficha', 'edit_item' => 'Ver solicitud', 'not_found' => 'Aún no hay solicitudes.' ),
-		'public' => false, 'show_ui' => true, 'show_in_rest' => false, 'exclude_from_search' => true, 'publicly_queryable' => false, 'menu_icon' => 'dashicons-clipboard', 'menu_position' => 26, 'supports' => array( 'title' ),
+		'labels' => array( 'name' => 'Solicitudes', 'singular_name' => 'Solicitud', 'menu_name' => 'Solicitudes de ficha', 'all_items' => 'Solicitudes', 'edit_item' => 'Ver solicitud', 'not_found' => 'Aún no hay solicitudes.' ),
+		'public' => false, 'show_ui' => true, 'show_in_rest' => false, 'exclude_from_search' => true, 'publicly_queryable' => false, 'show_in_menu' => 'uleam-ficha', 'supports' => array( 'title' ),
 		'capabilities' => array_fill_keys( array( 'edit_post', 'read_post', 'delete_post', 'edit_posts', 'edit_others_posts', 'delete_posts', 'publish_posts', 'read_private_posts', 'delete_private_posts', 'delete_others_posts', 'edit_private_posts', 'edit_published_posts', 'delete_published_posts' ), $admin ) + array( 'create_posts' => 'do_not_allow' ),
 	) );
 } );
@@ -89,7 +89,7 @@ function ficha_validar( $p ) {
 			$q = $cn[ $c ] ?? 1;
 			$d['docs'][]       = $claves[ $c ];
 			$d['valores'][]    = ficha_valor( $claves[ $c ], $tp, $rz ); // valor unitario vigente (reglas de tipo y razón), fijado en la solicitud
-			$d['cantidades'][] = is_scalar( $q ) ? max( 1, min( FICHA_MAX_CANT, (int) $q ) ) : 1;
+			$d['cantidades'][] = is_scalar( $q ) ? max( 1, min( ficha_max_cant(), (int) $q ) ) : 1;
 		}
 	}
 	if ( ! $d['docs'] ) {

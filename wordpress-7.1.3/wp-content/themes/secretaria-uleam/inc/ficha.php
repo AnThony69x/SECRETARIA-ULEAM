@@ -13,6 +13,7 @@ const FICHA_CAMPOS = array(
 	'ficha_titulo'   => array( 'Título sobre el formulario', 'Secretaría General', 'text' ),
 	'ficha_docs'     => array( 'Documentos que se pueden solicitar (uno por línea: Nombre | valor en USD)', "Certificado de matrícula | 5.00\nCertificado de promoción | 5.00\nCertificación de promedio de acta de grado | 6.00\nCertificación de promedio de año/semestre/nivel/global | 8.00\nCertificación de título original | 10.00\nCertificación de copia de título | 6.00\nCertificación de acta de grado original / fiel copia de su original | 5.00\nCertificación de no tener impedimento de tercera matrícula (cambio de IES) | 10.00\nCertificación de haber agotado la tercera matrícula (cambio de IES) | 10.00\nCertificación IES de aval oficial | 10.00\nCertificación de acceso a estudios de cuarto nivel | 10.00\nCertificación de firma de autoridades académicas | 3.00\nCertificación de escala de calificaciones | 6.00\nCertificación de indicador al mérito | 8.00\nAnalítico de notas | 12.00\nRécord único | 10.00\nCertificación de no haber sido sancionado por la ULEAM (para otras universidades) | 5.00\nCertificación Universidad Santa María | 20.00\nCertificación récord académico traducción/inglés | 20.00\nCertificación consolidada para el exterior | 20.00\nSobre certificado para documentos al exterior | 2.00\nCertificación IES acreditada / carrera acreditada | 10.00", 'textarea' ),
 	'ficha_requisitos' => array( 'Requisitos (una línea terminada en ":" es un título; el resto son requisitos en negrilla)', "Estudiantes:\nCopia de cédula\nCertificados de matrícula\nCertificados de promoción\nCertificado de no haber sido sancionado (cuando son estudiantes)\nCertificado de no tener tercera matrícula\nPara profesionales:\nTítulo\nActa de grado\nCédula\nPara documentos al exterior:\nSobre membretado para enviar documentos al exterior", 'textarea' ),
+	'ficha_max_cant' => array( 'Máximo de unidades que una persona puede pedir de cada documento (1 a 50)', '20', 'text' ),
 	'ficha_visibles' => array( 'Documentos visibles al inicio (el resto se despliega)', '6', 'text' ),
 	'ficha_nota'     => array( 'Nota bajo la lista de documentos', 'Valores en USD para el período académico 2024 (1 y 2), según la Resolución OCS-SE-003 No. 007-2024 (Órgano Colegiado Superior). Se pagan al retirar el documento.', 'textarea' ),
 	'ficha_aviso'    => array( 'Aviso de protección de datos', 'Usaremos tus datos solo para atender esta solicitud. Se guardan en el sistema de la Secretaría General y no se comparten con terceros.', 'textarea' ),
@@ -23,7 +24,7 @@ const FICHA_CAMPOS = array(
 	'ficha_exentos_est'  => array( 'Sin valor para ESTUDIANTES (un documento por línea, escrito igual que en la lista de documentos)', "Certificado de matrícula\nCertificado de promoción\nCertificación de no haber sido sancionado por la ULEAM (para otras universidades)\nCertificación de no tener impedimento de tercera matrícula (cambio de IES)\nCertificación de haber agotado la tercera matrícula (cambio de IES)", 'textarea' ),
 	'ficha_exentos_beca' => array( 'Sin valor cuando la razón es BECA (un documento por línea, escrito igual que en la lista de documentos)', "Certificado de matrícula\nCertificado de promoción", 'textarea' ),
 	'ficha_correo_fin'   => array( 'Correo de Financiero (recibe el comprobante de pago y la ficha)', 'financiero@uleam.edu.ec', 'email' ),
-	'ficha_correo_cc'    => array( 'Correo con copia (correo de requerimientos; vacío = el correo de Secretaría General)', '', 'email' ),
+	'ficha_correo_cc'    => array( 'Correo con copia (por ahora el de Secretaría General)', 'secretaria.general@uleam.edu.ec', 'email' ),
 	'ficha_flujo'        => array( 'Flujo después del pago ({financiero} y {copia} se reemplazan por los correos)', 'Envía un correo a {financiero} con el comprobante de pago y esta ficha, con copia a {copia}.', 'textarea' ),
 	'ficha_disc_aviso'   => array( 'Aviso para razón DISCAPACIDAD ({correo} = correo de Secretaría General)', 'Con discapacidad ningún trámite tiene valor. Para validarlo, envía una foto de tu cédula o del carnet de discapacidad al correo {correo} junto con esta ficha.', 'textarea' ),
 );
@@ -31,14 +32,17 @@ const FICHA_CAMPOS = array(
 // Opciones cerradas de la ficha: clave => etiqueta.
 const FICHA_TIPOS    = array( 'estudiante' => 'Estudiante', 'graduado' => 'Graduado', 'externo' => 'Persona externa' );
 const FICHA_RAZONES  = array( 'beca' => 'Beca', 'tramite' => 'Trámite externo', 'movilidad' => 'Movilidad', 'discapacidad' => 'Discapacidad' );
-const FICHA_MAX_CANT = 20; // unidades máximas por documento
+// Unidades máximas por documento y persona: ajuste del administrador (pestaña Documentos), de 1 a 50 y 20 por defecto.
+function ficha_max_cant() {
+	return max( 1, min( 50, (int) ficha_mod( 'ficha_max_cant' ) ) );
+}
 
+// Los ajustes siguen registrados (valores por defecto y limpieza), pero ya no se editan en el Personalizador: se editan en la ventana «Editar la ficha»
+// de la página (inc/ficha-admin.php), con validación. Dos sitios para lo mismo se pisarían entre sí.
 add_action( 'customize_register', function ( $c ) {
-	$c->add_section( 'uleam_ficha', array( 'title' => 'Ficha de requerimiento', 'priority' => 32 ) );
 	foreach ( FICHA_CAMPOS as $k => $v ) {
 		$san = array( 'text' => 'sanitize_text_field', 'textarea' => 'sanitize_textarea_field', 'email' => 'sanitize_email' )[ $v[2] ];
 		$c->add_setting( "uleam_$k", array( 'default' => $v[1], 'sanitize_callback' => $san ) );
-		$c->add_control( "uleam_$k", array( 'section' => 'uleam_ficha', 'label' => $v[0], 'type' => $v[2] ) );
 	}
 } );
 
@@ -178,7 +182,7 @@ add_shortcode( 'ficha', function () {
 	foreach ( ficha_lineas() as $d => $v ) { // valor y exenciones viajan solo para mostrarlos; el servidor los recalcula
 		$c    = ficha_clave( $d );
 		$esc  = '<div class="ficha-it"><label class="ficha-chk"><input type="checkbox" name="docs[]" value="' . $c . '"' . ( null !== $v ? ' data-valor="' . esc_attr( $v ) . '"' : '' ) . ( in_array( $c, $est, true ) ? ' data-e="1"' : '' ) . ( in_array( $c, $bec, true ) ? ' data-b="1"' : '' ) . '><span>' . esc_html( $d ) . '</span><em>' . ( null !== $v ? '$' . number_format( $v, 2 ) : '' ) . '</em></label>';
-		$esc .= '<div class="ficha-q" role="group" aria-label="Cantidad de ' . esc_attr( $d ) . '"><span>Cantidad</span><span class="ficha-step"><button type="button" data-q="-1" aria-label="Una menos">−</button><input type="text" name="cant[' . $c . ']" value="1" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Cantidad (1 a ' . FICHA_MAX_CANT . ')" data-max="' . FICHA_MAX_CANT . '"><button type="button" data-q="1" aria-label="Una más">+</button></span><small>máx. ' . FICHA_MAX_CANT . '</small></div></div>';
+		$esc .= '<div class="ficha-q" role="group" aria-label="Cantidad de ' . esc_attr( $d ) . '"><span>Cantidad</span><span class="ficha-step"><button type="button" data-q="-1" aria-label="Una menos">−</button><input type="text" name="cant[' . $c . ']" value="1" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Cantidad (1 a ' . ficha_max_cant() . ')" data-max="' . ficha_max_cant() . '"><button type="button" data-q="1" aria-label="Una más">+</button></span><small>máx. ' . ficha_max_cant() . '</small></div></div>';
 		if ( ++$k <= $vis ) {
 			$chks .= $esc;
 		} else {

@@ -40,22 +40,32 @@
 @media(prefers-reduced-motion:reduce){.menu>li:not(.menu-item-has-children)>a::before{transition:none}}
 .iconbtn{background:none;border:1px solid var(--linea);border-radius:10px;width:42px;height:42px;color:var(--azul);font-size:20px;display:grid;place-items:center}
 /* ===== RESPONSIVE ===== */
-.menu-btn{display:none}
-/* Móvil: el menú es un panel desplegable del ancho de la pantalla, con scroll propio */
+.menu-btn,.buscar-movil{display:none}
+/* Móvil: marca compacta y una sola barra fija (buscador + botón Menú). El menú es un panel bajo la barra, con fondo atenuado. */
 @media(max-width:860px){
-  .menu{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;gap:0;padding:6px 16px 16px;border-top:1px solid var(--linea);box-shadow:0 18px 32px rgba(0,40,100,.16);max-height:calc(100dvh - 70px);overflow-y:auto;overscroll-behavior:contain}
-  .navbar{justify-content:flex-end}
-  .marca .wrap{flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+  body>header{display:contents} /* así la barra queda fija al bajar por toda la página, no solo dentro de la cabecera */
+  .buscar-escritorio{display:none}
+  .marca .wrap{min-height:0;justify-content:center;padding-top:12px;padding-bottom:12px}
   .logo img{height:52px}
+  .navbar-wrap{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .navbar{position:static;justify-content:flex-end;gap:10px;min-height:0;padding-top:10px;padding-bottom:10px}
+  .buscar-movil{display:flex;flex:1;width:auto;min-width:0;background:var(--fondo);border:1px solid var(--linea);border-radius:999px;overflow:hidden}
+  .buscar.buscar-movil input{border:0;border-radius:0;background:transparent;height:46px;padding:0 4px 0 18px;font-size:16px} /* 16px: iOS no amplía la pantalla al escribir */
+  .buscar.buscar-movil button{width:46px;height:46px;border-radius:50%;flex:none}
+  .menu-btn{display:inline-flex;align-items:center;gap:8px;width:auto;height:48px;padding:0 18px;border:0;border-radius:999px;background:var(--grad-azul);color:#fff;font:inherit;font-size:14px;font-weight:600;flex:none;cursor:pointer}
+  .menu-btn:focus-visible{outline:3px solid var(--azul-claro);outline-offset:2px}
+  .menu{display:none;position:absolute;top:100%;left:0;right:0;z-index:2;flex-direction:column;gap:4px;padding:12px 12px 20px;background:#fff;border-top:3px solid var(--rojo);border-radius:0 0 22px 22px;box-shadow:0 24px 40px rgba(0,20,60,.28);max-height:calc(100dvh - var(--menu-top,70px) - 16px);overflow-y:auto;overscroll-behavior:contain}
+  .menu.abierto{display:flex;animation:menu-baja .2s ease-out}
+  .menu>li{flex:none}
+  .menu a{padding:14px 16px;border-bottom:0;border-radius:12px;font-size:16px}
+  .menu>li>a:hover,.menu>li>a:focus-visible{background:var(--fondo)}
+  .menu a.activo,.menu .current-menu-item>a{background:var(--azul-cl);box-shadow:inset 4px 0 var(--rojo)}
+  .navbar-wrap:has(.menu.abierto)::after{content:"";position:absolute;top:100%;left:0;right:0;height:100dvh;background:rgba(0,20,60,.5)}
+  html:has(.menu.abierto){overflow:hidden}
+  html:has(.menu.abierto) .cb{visibility:hidden}
 }
-@media(max-width:860px){
-  .menu.abierto{display:flex}
-  .menu>li{border-bottom:1px solid var(--linea)}
-  .menu>li:last-child{border-bottom:0}
-  .menu a{padding:14px 6px;border-bottom:0;font-size:15px}
-  .menu a.activo,.menu .current-menu-item>a{box-shadow:inset 3px 0 var(--rojo);padding-left:14px;border-radius:0 8px 8px 0;background:var(--azul-cl)}
-  .menu-btn{display:grid}
-}
+@keyframes menu-baja{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.menu.abierto{animation:none}}
 /* Pantallas pequeñas: marca compacta y la palabra "Síguenos" oculta (quedan los íconos) */
 @media(max-width:480px){
   .topbar{font-size:13px}
@@ -79,11 +89,12 @@
 @media(max-width:860px){
   .menu .menu-item-has-children{display:flex;flex-wrap:wrap;align-items:center}
   .menu .menu-item-has-children>a{flex:1;min-width:0}
-  .sub-toggle{display:grid}
+  .menu>li.menu-item-has-children.abierto{background:var(--fondo);border-radius:14px}
+  .sub-toggle{display:grid;margin-right:4px;background:var(--azul-cl)}
   .sub-toggle:hover{background:var(--azul-cl)}
-  .menu .sub-menu,.menu li:hover>.sub-menu,.menu li:has(:focus-visible)>.sub-menu{display:none;flex-basis:100%;position:static;box-shadow:none;border:0;border-left:2px solid var(--azul-cl);border-radius:0;margin:0 0 10px 8px;padding:0 0 0 10px;min-width:0}
+  .menu .sub-menu,.menu li:hover>.sub-menu,.menu li:has(:focus-visible)>.sub-menu{display:none;flex-basis:100%;position:static;box-shadow:none;border:0;border-radius:0;margin:0;padding:0 8px 8px;background:transparent;min-width:0}
   .menu li.abierto>.sub-menu{display:block}
-  .menu .sub-menu a{padding:11px 8px;font-size:14px;white-space:normal;color:var(--gris)}
+  .menu .sub-menu a{padding:12px 14px;font-size:15px;white-space:normal;color:var(--texto);background:var(--blanco);border-radius:10px;margin-top:4px}
   .menu .menu-item-has-children>a::after{display:none}
 }
 @media(max-width:1100px) and (min-width:861px){
@@ -114,12 +125,19 @@
 }
 @media(min-width:861px) and (max-width:1600px){
   .menu{font-size:14px}
+  .navbar.wrap{padding-left:2vw;padding-right:2vw} /* 9 opciones: más ancho útil para el menú */
   /* Menú compacto en portátiles: 7 elementos con submenú no caben con el relleno completo. */
   .menu>.menu-item-has-children>a{padding:9px 8px}
   .menu .menu-item-has-children>a::after{margin-left:6px}
 }
-@media(min-width:861px) and (max-width:1365px){
-  .menu{flex-wrap:wrap;column-gap:18px;font-size:13px}
+@media(min-width:861px) and (max-width:1569px){
+  .menu{font-size:13px}
+}
+/* Si aún no caben en una fila, pasan a una segunda fila centrada en vez de cortarse */
+@media(min-width:861px) and (max-width:1439px){
+  .menu{flex-wrap:wrap;justify-content:center;gap:0 18px}
+  .menu>li>a{padding-top:12px;padding-bottom:10px}
+  .menu>.menu-item-has-children>a{margin:3px 0}
 }
 /* El padre del submenú queda marcado cuando estás en una de sus páginas */
 .menu .current-menu-ancestor>a{color:var(--azul);font-weight:600}
@@ -137,3 +155,10 @@
   .menu .sub-menu a:hover{padding-left:20px}
 }
 
+/* Móviles muy angostos (320–360 px): el nombre cabe sin cortarse */
+@media(max-width:360px){
+  .logo{gap:10px;min-width:0}
+  .logo img{height:36px}
+  .logo .nombre{font-size:15px;padding-left:10px;min-width:0}
+  .menu-btn{padding:0 14px}
+}

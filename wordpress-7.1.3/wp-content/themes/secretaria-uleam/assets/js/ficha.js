@@ -99,6 +99,7 @@
     var t = document.createElement('a'); t.href = url; t.download = ''; document.body.appendChild(t); t.click(); t.remove();
   };
   var enviar = function () {
+    if (document.body.classList.contains('ficha-vista')) { msg.textContent = 'Vista previa: aquí no se envía ninguna solicitud.'; return; } // desde el panel de la ficha
     var msg = rev.querySelector('.ficha-error'), btn = rev.querySelector('[data-confirmar]');
     msg.textContent = ''; btn.disabled = true;
     var datos = new FormData(f); datos.set('action', 'uleam_ficha');

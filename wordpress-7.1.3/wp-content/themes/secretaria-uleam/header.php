@@ -28,20 +28,16 @@
         <?php if ( has_custom_logo() ) echo wp_get_attachment_image( get_theme_mod( 'custom_logo' ), 'full', false, array( 'alt' => get_bloginfo( 'name' ) ) ); ?>
         <span class="nombre"><?php bloginfo( 'name' ); ?></span>
       </a>
-      <?php if ( ! ( is_search() && ( isset( $_GET['a'] ) || isset( $_GET['g'] ) ) ) ) : // con filtros, la búsqueda baja junto a los documentos (search.php) ?>
-      <form class="buscar" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>" data-api="<?php echo esc_url( rest_url( 'uleam/v1/buscar' ) ); ?>" data-ver="<?php echo esc_attr( doc_txt( 'doc_ver' ) ); ?>" data-bajar="<?php echo esc_attr( doc_txt( 'doc_descargar' ) ); ?>" data-docs="<?php echo esc_attr( doc_txt( 'bus_docs' ) ); ?>" data-pags="<?php echo esc_attr( doc_txt( 'bus_paginas' ) ); ?>" data-ico-ver="<?php echo esc_attr( uleam_icon( 'eye' ) ); ?>" data-ico-bajar="<?php echo esc_attr( uleam_icon( 'download' ) ); ?>">
-        <input type="search" name="s" autocomplete="off" <?php $b = get_theme_mod( 'uleam_buscar', ULEAM_BUSCAR ); ?>placeholder="<?php echo esc_attr( $b ); ?>" aria-label="<?php echo esc_attr( $b ); ?>" aria-controls="bus-sug" aria-expanded="false">
-        <button type="submit" aria-label="Buscar"><?php echo uleam_icon( 'search' ); ?></button>
-      </form>
-      <?php endif; ?>
+      <?php uleam_buscador( 'buscar-escritorio' ); ?>
     </div>
   </div>
   <div class="navbar-wrap">
     <div class="wrap navbar">
+      <?php uleam_buscador( 'buscar-movil' ); // en móvil va en la barra fija, junto al botón del menú ?>
       <nav aria-label="Principal">
         <?php wp_nav_menu( array( 'theme_location' => 'principal', 'container' => false, 'menu_class' => 'menu', 'menu_id' => 'menu', 'fallback_cb' => false ) ); ?>
       </nav>
-      <button class="iconbtn menu-btn" id="toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><?php echo uleam_icon( 'menu' ); ?></button>
+      <button class="iconbtn menu-btn" id="toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><?php echo uleam_icon( 'menu' ); ?><span>Menú</span></button>
     </div>
   </div>
 </header>

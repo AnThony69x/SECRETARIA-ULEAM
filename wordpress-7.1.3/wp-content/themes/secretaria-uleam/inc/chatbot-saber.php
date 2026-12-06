@@ -75,16 +75,27 @@ function cb_url_con( $sc ) {
 	return $p ? get_permalink( $p[0] ) : home_url( '/' );
 }
 
+// Etiqueta de origen ('f') de las fichas del índice desde la posición $desde; la pantalla «Asistente» las agrupa por ese origen.
+function cb_marcar( $f, $desde, $fuente ) {
+	for ( $i = $desde; $i < count( $f ); $i++ ) {
+		$f[ $i ]['f'] = $fuente;
+	}
+	return $f;
+}
+
 function cb_saber_construir() {
 	$f = array();
+	$ini = count( $f );
 	// 1. Páginas: título, extracto y texto sin shortcodes.
 	foreach ( get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 200 ) ) as $p ) {
 		if ( 'inicio-contenido' === $p->post_name ) {
 			continue;
 		}
 		$txt = trim( $p->post_excerpt . ' ' . preg_replace( '/\s+/', ' ', html_entity_decode( preg_replace( '/<[^>]+>/', ' ', strip_shortcodes( $p->post_content ) ) ) ) ); // un espacio entre bloques
-		$f[] = cb_ficha_k( $p->post_title, $txt ? wp_trim_words( $txt, 38 ) : $p->post_title, get_permalink( $p ) ) + array( 'p' => 1 );
+		$f[] = cb_ficha_k( $p->post_title, $txt ? html_entity_decode( wp_trim_words( $txt, 38 ), ENT_QUOTES, 'UTF-8' ) : $p->post_title, get_permalink( $p ) ) + array( 'p' => 1 );
 	}
+	$f = cb_marcar( $f, $ini, 'Páginas' ); // etiqueta de origen de lo que se acaba de indexar
+	$ini = count( $f );
 	// 2. Personal: solo nombre y área (el nombre ya trae el título académico).
 	$org = cb_url_con( 'organigrama' );
 	foreach ( get_posts( array( 'post_type' => 'persona', 'post_status' => 'publish', 'numberposts' => 300 ) ) as $p ) {
@@ -97,12 +108,16 @@ function cb_saber_construir() {
 		}
 		$f[] = cb_ficha_k( $p->post_title, $p->post_title . ( $a ? ' — ' . $a : '' ), $org, 'personal quien persona equipo ' . $a );
 	}
+	$f = cb_marcar( $f, $ini, 'Personal' ); // etiqueta de origen de lo que se acaba de indexar
+	$ini = count( $f );
 	// 3. Horario y contacto (Personalizar → Horario de atención).
 	$hor  = cb_url_con( 'horario' );
 	$mail = ha_mod( 'ha_correo', 'secretaria.general@uleam.edu.ec' );
 	$f[]  = cb_ficha_k( 'Horario de atención', 'Atendemos ' . mb_strtolower( HA_DIAS[ (int) ha_mod( 'ha_dias', 5 ) ] ?? HA_DIAS[5] ) . ' de ' . ha_mod( 'ha_inicio', '08:00' ) . ' a ' . ha_mod( 'ha_fin', '17:00' ) . '.', $hor, 'horario atencion hora abren cierran dias' );
 	$f[]  = cb_ficha_k( 'Correo de atención', 'Escríbenos a ' . $mail . '. ' . ha_mod( 'ha_nota', '' ), $hor, 'correo email escribir contacto comunicar' );
 	$f[]  = cb_ficha_k( 'Dónde estamos', 'Estamos en ' . str_replace( "\n", ', ', trim( ha_mod( 'ha_direccion', "Av. Circunvalación – Vía a San Mateo\nManta – Manabí – Ecuador" ) ) ) . '.', $hor, 'ubicacion direccion donde mapa llegar' );
+	$f = cb_marcar( $f, $ini, 'Horario y contacto' ); // etiqueta de origen de lo que se acaba de indexar
+	$ini = count( $f );
 	// 4. Ficha de requerimiento: valores, gratuidades, requisitos y flujo de pago.
 	$u   = cb_url_ficha() ?: home_url( '/' );
 	$est = ficha_lista_claves( 'ficha_exentos_est' );
@@ -120,6 +135,8 @@ function cb_saber_construir() {
 	$f[] = cb_ficha_k( 'Cómo pagar y enviar tu solicitud', ficha_texto( 'ficha_flujo' ) . ' ' . implode( '. ', array_map( fn( $m ) => $m[0] . ': cuenta ' . $m[2], ficha_pagos() ) ) . '.', $u, 'procedimiento pagar pago cuenta banco comprobante enviar correo financiero flujo transferencia deposito' ) + array( 'h' => cb_html_lista( ficha_texto( 'ficha_flujo' ), array_map( fn( $m ) => $m[0] . ': cuenta ' . $m[2], ficha_pagos() ), '', 'Cuentas para el pago:' ) );
 	$f[] = cb_ficha_k( 'Requisitos de la ficha', implode( ' ', array_map( fn( $r ) => $r[1] . ( $r[0] ? '' : ';' ), ficha_requisitos() ) ), $u, 'requisito requisitos presentar adjuntar documentos ficha' ) + array( 'h' => cb_html_requisitos() );
 	$f[] = cb_ficha_k( 'Ficha de requerimiento', 'Solicita certificados en línea: elige quién solicita, la razón, los documentos y su cantidad. Se genera un PDF con el valor a pagar.', $u, 'ficha requerimiento solicitar solicitud tramite certificado pedir' );
+	$f = cb_marcar( $f, $ini, 'Ficha de requerimiento' ); // etiqueta de origen de lo que se acaba de indexar
+	$ini = count( $f );
 	// 5. Sistemas: los enlaces del menú "sistema-historico".
 	$sis = array();
 	foreach ( (array) wp_get_nav_menu_items( 'sistema-historico' ) as $i ) {
@@ -130,20 +147,24 @@ function cb_saber_construir() {
 		$pg  = get_page_by_path( 'sistema-historico-de-gestion' );
 		$f[] = cb_ficha_k( 'Sistemas disponibles', 'Sistemas de acceso: ' . implode( ', ', $sis ) . '.', $pg ? get_permalink( $pg ) : home_url( '/' ), 'sistema sistemas plataforma acceso ingresar' ) + array( 'h' => cb_html_lista( 'Estos son los sistemas de acceso:', $sis, 'Se abren en una pestaña nueva.' ) );
 	}
+	$f = cb_marcar( $f, $ini, 'Sistemas' );
 	return $f;
 }
 
+function cb_saber_olvidar() {
+	delete_transient( 'cb_saber_v8' );
+}
 // Índice en caché (subir el sufijo de versión al cambiar cb_saber_construir); se borra al cambiar contenido, personal, menús o ajustes del Personalizador.
 function cb_saber() {
-	$f = get_transient( 'cb_saber_v6' );
+	$f = get_transient( 'cb_saber_v8' );
 	if ( false === $f ) {
 		$f = cb_saber_construir();
-		set_transient( 'cb_saber_v6', $f, 12 * HOUR_IN_SECONDS );
+		set_transient( 'cb_saber_v8', $f, 12 * HOUR_IN_SECONDS );
 	}
 	return $f;
 }
 foreach ( array( 'save_post', 'deleted_post', 'created_term', 'edited_term', 'delete_term', 'wp_update_nav_menu', 'customize_save_after' ) as $h ) {
-	add_action( $h, fn() => delete_transient( 'cb_saber_v6' ) );
+	add_action( $h, 'cb_saber_olvidar' );
 }
 
 // Las fichas que mejor responden al mensaje, de mayor a menor puntuación (título +4, palabras clave +3, texto +1).

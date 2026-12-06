@@ -21,7 +21,7 @@ const CB_TEXTOS = array(
 	'cb_donde'   => array( 'Respuesta a «¿dónde busco esto?» cuando no se entiende qué', 'Cuéntame qué buscas y te llevo directo: ¿un documento (acta, resolución…), la ficha de requerimiento, un sistema o los datos de contacto? También puedes usar el buscador de la parte de arriba.' ),
 	'cb_gracias' => array( 'Respuesta a un agradecimiento', '¡Con gusto! Si necesitas algo más, aquí estoy.' ),
 	'cb_adios'   => array( 'Respuesta a una despedida', '¡Hasta pronto! Aquí estaré cuando me necesites.' ),
-	'cb_arch'    => array( 'Mensaje antes de los archivos encontrados', 'Encontré estos documentos. Puedes verlos o descargarlos aquí mismo:' ),
+	'cb_archivos' => array( 'Mensaje antes de los archivos encontrados', 'Encontré estos documentos. Puedes verlos o descargarlos aquí mismo:' ),
 	'cb_arch_n'  => array( 'Mensaje si hay más de 5 archivos ({n} = total)', 'Encontré {n} documentos. Te muestro los 5 más cercanos; puedes ver todos los resultados o afinar con el año o el tipo (acta, resolución).' ),
 	'cb_sin_arch' => array( 'Mensaje si no se encontró el archivo pedido', 'No encontré un archivo con esos datos. Prueba con otro año, con el nombre del órgano (por ejemplo «Consejo de Postgrado») o revisa todos los documentos.' ),
 	'cb_limite'  => array( 'Mensaje si se escribe demasiado rápido', 'Estás escribiendo muy rápido. Espera unos segundos y sigue, por favor.' ),
@@ -46,6 +46,7 @@ add_action( 'init', function () {
 		'labels'       => array( 'name' => 'Preguntas frecuentes', 'singular_name' => 'Pregunta', 'add_new_item' => 'Añadir pregunta', 'edit_item' => 'Editar pregunta' ),
 		'public'       => false,
 		'show_ui'      => true,
+		'show_in_menu' => false, // se editan en Asistente → Preguntas frecuentes (inc/chatbot-admin.php)
 		'show_in_rest' => true,
 		'menu_icon'    => 'dashicons-format-chat',
 		'supports'     => array( 'title', 'editor', 'page-attributes' ), // título = pregunta, contenido = respuesta, orden = posición
@@ -53,25 +54,19 @@ add_action( 'init', function () {
 } );
 add_filter( 'enter_title_here', fn( $t, $p ) => 'faq' === $p->post_type ? 'Escribe la pregunta' : $t, 10, 2 );
 
+// Los ajustes siguen registrados (valores por defecto y limpieza), pero ya no se editan en el Personalizador: se editan en la pantalla «Asistente»
+// del menú (inc/chatbot-admin.php), con validación y vista previa.
 add_action( 'customize_register', function ( $c ) {
-	$c->add_section( 'uleam_chat', array( 'title' => 'Asistente (chat)', 'priority' => 33, 'description' => 'Las preguntas se editan en el menú «Preguntas frecuentes».' ) );
 	$c->add_setting( 'cb_activo', array( 'default' => true, 'sanitize_callback' => 'rest_sanitize_boolean' ) );
-	$c->add_control( 'cb_activo', array( 'section' => 'uleam_chat', 'label' => 'Mostrar el botón flotante del asistente', 'type' => 'checkbox' ) );
 	foreach ( CB_TEXTOS as $k => $d ) {
 		$c->add_setting( $k, array( 'default' => $d[1], 'sanitize_callback' => 'sanitize_text_field' ) );
-		$c->add_control( $k, array( 'section' => 'uleam_chat', 'label' => $d[0], 'type' => 'text' ) );
 	}
 	foreach ( CB_GESTOS as $k => $d ) {
 		$c->add_setting( "cb_gesto_$k", array( 'default' => get_theme_file_uri( $d[1] ), 'sanitize_callback' => 'esc_url_raw' ) );
-		$c->add_control( new WP_Customize_Image_Control( $c, "cb_gesto_$k", array( 'section' => 'uleam_chat', 'label' => 'Avatar: ' . $d[0] ) ) );
 	}
 	$c->add_setting( 'cb_cabeza', array( 'default' => get_theme_file_uri( CB_CABEZA ), 'sanitize_callback' => 'esc_url_raw' ) );
-	$c->add_control( new WP_Customize_Image_Control( $c, 'cb_cabeza', array( 'section' => 'uleam_chat', 'label' => 'Cabeza junto al botón (chat cerrado; vacía = sin imagen)' ) ) );
 	$c->add_setting( 'cb_api_url', array( 'default' => '', 'sanitize_callback' => 'esc_url_raw' ) );
-	$c->add_control( 'cb_api_url', array( 'section' => 'uleam_chat', 'label' => 'API del agente (URL, vacío = solo preguntas frecuentes)', 'type' => 'url',
-		'description' => 'Se envía POST JSON {"message": "...", "history": [...]} y se espera {"reply": "..."} (también vale "answer", "respuesta" o "text").' ) );
 	$c->add_setting( 'cb_api_key', array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ) );
-	$c->add_control( 'cb_api_key', array( 'section' => 'uleam_chat', 'label' => 'Clave de la API (se envía como Bearer; nunca llega al navegador)', 'type' => 'text', 'description' => 'Mejor definir ULEAM_CB_KEY en wp-config.php: así no queda en la base de datos ni en sus copias.' ) );
 } );
 
 // El navegador habla con WordPress y este reenvía al agente: así la clave queda en el servidor.
@@ -162,7 +157,7 @@ function cb_resp_archivos( $msg ) {
 	$a = uleam_buscar_archivos( $msg, array( 'max' => 5 ) );
 	if ( ! $a['total'] ) return null;
 	$filas = array_map( fn( $f ) => array( 't' => $f['ti'], 'u' => esc_url_raw( $f['u'] ), 'e' => $f['e'], 'et' => $f['et'], 'g' => $f['g'] ), $a['filas'] );
-	return array( 'reply' => esc_html( $a['total'] > 5 ? str_replace( '{n}', $a['total'], cb_txt( 'cb_arch_n' ) ) : cb_txt( 'cb_arch' ) ), 'docs' => $filas, 'links' => $a['total'] > 5 ? array( array( 't' => 'Ver los ' . $a['total'] . ' resultados', 'u' => home_url( '/?s=' . rawurlencode( $msg ) ) ) ) : array(), 'docs_txt' => '' );
+	return array( 'reply' => esc_html( $a['total'] > 5 ? str_replace( '{n}', $a['total'], cb_txt( 'cb_arch_n' ) ) : cb_txt( 'cb_archivos' ) ), 'docs' => $filas, 'links' => $a['total'] > 5 ? array( array( 't' => 'Ver los ' . $a['total'] . ' resultados', 'u' => home_url( '/?s=' . rawurlencode( $msg ) ) ) ) : array(), 'docs_txt' => '' );
 }
 
 // Cupo por ventana fija: la caducidad se fija al primer mensaje y no se alarga con cada uno (así no se bloquea a quien conversa sin parar).
@@ -193,6 +188,14 @@ function cb_responder( WP_REST_Request $r ) {
 	$faqs  = get_posts( array( 'post_type' => 'faq', 'numberposts' => -1, 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'ASC' ) ) );
 	$kw    = cb_palabras( $msg );
 	$sab   = cb_saber_buscar( $msg ); // conocimiento del sitio: páginas, personal, horario, ficha, sistemas
+	// Una persona cuyo área solo coincide con parte de lo pedido («documental» en «Recepción documental») no gana a los documentos cuyo título trae todas las palabras («gestión documental»).
+	if ( $sab && 'Personal' === ( $sab[0]['f'] ?? '' ) && ! preg_match( '/\b(quien|quienes|cargo|director|directora|jefe|jefa|encargado|encargada|responsable|secretario|secretaria)\b/', cb_norm( $msg ) ) ) {
+		$c  = uleam_arch_consulta( $msg );
+		$ar = uleam_buscar_archivos( $msg, array( 'max' => 1 ) );
+		if ( count( $c['pal'] ) > 1 && $ar['filas'] && ! array_diff( $c['pal'], explode( ' ', trim( cb_norm( $ar['filas'][0]['ti'] ) ) ) ) && ( $r = cb_resp_archivos( $msg ) ) ) {
+			return $r;
+		}
+	}
 	$resp  = cb_agente( $msg, $hist ) ?? cb_faq( $kw, $faqs ) ?? ( $sab ? cb_saber_html( $sab[0], $msg ) : null );
 	if ( ! $resp && ( $r = cb_resp_archivos( $msg ) ) ) return $r; // ninguna respuesta del sitio: tal vez el título de un archivo
 	$docs  = array();

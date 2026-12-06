@@ -7,8 +7,6 @@ const PER_SECCIONES = array(
 	'uleam_colores' => array( 'Colores', 'Elija una paleta. Los colores institucionales son los de siempre.' ),
 	'uleam'         => array( 'Contacto, redes y pie de página', 'Correo y redes de la barra superior, y textos del pie.' ),
 	'uleam_horario' => array( 'Horario de atención', '' ),
-	'uleam_ficha'   => array( 'Ficha de requerimiento', 'Documentos y valores, exenciones por tipo de solicitante, correos del flujo y textos.' ),
-	'uleam_chat'    => array( 'Asistente (chat)', 'Las preguntas se editan en el menú «Preguntas frecuentes».' ),
 );
 
 add_action( 'customize_register', function ( $c ) {

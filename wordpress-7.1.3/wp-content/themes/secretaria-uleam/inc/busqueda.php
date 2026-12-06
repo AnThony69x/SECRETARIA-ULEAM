@@ -9,6 +9,20 @@ add_action( 'pre_get_posts', function ( $q ) {
 	}
 } );
 
+// Formulario del buscador del encabezado con resultados en vivo. $clase: 'buscar-escritorio' (junto al logo) o 'buscar-movil' (en la barra
+// fija del móvil, junto al botón Menú). Con filtros de documentos no se muestra: la búsqueda baja junto a los documentos (search.php).
+function uleam_buscador( $clase ) {
+	if ( is_search() && ( isset( $_GET['a'] ) || isset( $_GET['g'] ) ) ) {
+		return;
+	}
+	$b = get_theme_mod( 'uleam_buscar', ULEAM_BUSCAR );
+	echo '<form class="buscar ' . esc_attr( $clase ) . '" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '" data-api="' . esc_url( rest_url( 'uleam/v1/buscar' ) ) . '"'
+		. ' data-ver="' . esc_attr( doc_txt( 'doc_ver' ) ) . '" data-bajar="' . esc_attr( doc_txt( 'doc_descargar' ) ) . '" data-docs="' . esc_attr( doc_txt( 'bus_docs' ) ) . '" data-pags="' . esc_attr( doc_txt( 'bus_paginas' ) ) . '"'
+		. ' data-ico-ver="' . esc_attr( uleam_icon( 'eye' ) ) . '" data-ico-bajar="' . esc_attr( uleam_icon( 'download' ) ) . '">'
+		. '<input type="search" name="s" autocomplete="off" placeholder="' . esc_attr( 'buscar-movil' === $clase ? 'Buscar…' : $b ) . '" aria-label="' . esc_attr( $b ) . '" aria-controls="bus-sug-' . esc_attr( $clase ) . '" aria-expanded="false">'
+		. '<button type="submit" aria-label="Buscar">' . uleam_icon( 'search' ) . '</button></form>';
+}
+
 // Encabezado de las páginas internas (mismo aspecto que page.php): la última palabra va resaltada; $chips = [[icono, texto], …].
 function uleam_hero( $titulo, $sub = '', $chips = array() ) {
 	$t = explode( ' ', $titulo );
