@@ -53,3 +53,10 @@
 .editor-styles-wrapper .uleam-chips label.vacio { border-style: dashed; opacity: .75; }
 .editor-styles-wrapper .uleam-chips svg { width: 15px; height: 15px; fill: none; stroke: var(--azul-claro); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .editor-styles-wrapper .uleam-chips input { font-size: 13px; font-weight: 600; }
+/* Barra "Agregar contenido" dentro de los bloques de documentos: subir archivo sin buscar el menú */
+.editor-styles-wrapper .uleam-vista-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 var(--e1); padding: 10px 14px; border-radius: 10px; background: var(--azul-cl); font-size: 14px; color: var(--azul); }
+.editor-styles-wrapper .uleam-vista-acciones span { font-weight: 600; }
+.editor-styles-wrapper .uleam-subir { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 10px; background: #fff; border: 1px solid var(--azul); color: var(--azul); font-weight: 600; text-decoration: none; }
+.editor-styles-wrapper .uleam-subir:first-of-type { background: var(--azul); color: #fff; }
+.editor-styles-wrapper .uleam-subir:hover { box-shadow: var(--sombra); }
+.editor-styles-wrapper .uleam-vista .doc-fila a { pointer-events: none; }

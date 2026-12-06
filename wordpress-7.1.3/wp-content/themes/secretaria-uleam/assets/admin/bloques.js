@@ -66,6 +66,9 @@
           controles(s.tag, s.a, poner))),
       el('div', BE.useBlockProps({ className: 'uleam-vista' }),
         el('p', { className: 'uleam-vista-nombre' }, D.nombres[s.tag] + ' · se llena solo. Haga clic para ver sus opciones a la derecha.'),
+        g.acciones.length ? el('p', { className: 'uleam-vista-acciones' }, el('span', null, 'Agregar contenido:'), g.acciones.map(function (x) {
+          return el('a', { key: x.url, href: x.url, target: '_blank', rel: 'noopener', className: 'uleam-subir' }, x.texto);
+        })) : null,
         el(C.Disabled, null, el(Vista, { block: 'uleam/vista', attributes: { codigo: props.attributes.text } }))));
   }
 

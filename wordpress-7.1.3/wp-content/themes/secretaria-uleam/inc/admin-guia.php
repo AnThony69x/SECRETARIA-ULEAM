@@ -5,9 +5,11 @@
 // Shortcode → qué es y dónde se cambia su contenido (todo editable sin código).
 function uleam_guia_bloques() {
 	$doc = array( 'Documentos del Consejo', 'Esta lista se arma sola con los documentos subidos. Para agregar uno, súbalo desde Documentos.', array( 'Subir un documento' => 'post-new.php?post_type=documento', 'Subir varios' => 'edit.php?post_type=documento&page=doc-varios', 'Ver todos' => 'edit.php?post_type=documento' ) );
+	$bib = array( 'Biblioteca de archivos', 'Busca y muestra los documentos ya subidos. Para agregar uno, súbalo desde Documentos; sus textos se cambian en las opciones del bloque.', $doc[2] );
+	$rc  = array( 'Informes de rendición de cuentas', 'Se arma solo con los informes subidos en Documentos, sección «Informes anuales». Para agregar uno, súbalo desde Documentos.', array( 'Subir un informe' => 'post-new.php?post_type=documento', 'Ver todos' => 'edit.php?post_type=documento' ) );
 	$per = array( 'Equipo de personal', 'Se arma solo con las personas registradas. Agregue o edite personas desde Personal.', array( 'Añadir persona' => 'post-new.php?post_type=persona', 'Ver personal' => 'edit.php?post_type=persona' ) );
 	$apa = array( 'Contenido automático', 'Los textos de esta sección se cambian en Apariencia → Personalizar (no en esta página).', array( 'Abrir el personalizador' => 'customize.php' ) );
-	return array( 'consejo' => $doc, 'organigrama' => $per, 'equipo' => $per, 'horario' => $apa, 'ficha' => $apa, 'accesos' => $apa, 'rendicion' => $apa, 'biblioteca' => $apa, 'enlaces' => array( 'Tarjetas de enlaces', 'Las tarjetas salen del menú elegido. Cámbielas en Apariencia → Menús.', array( 'Editar menús' => 'nav-menus.php' ) ) );
+	return array( 'consejo' => $doc, 'organigrama' => $per, 'equipo' => $per, 'horario' => $apa, 'ficha' => $apa, 'accesos' => $apa, 'rendicion' => $rc, 'biblioteca' => $bib, 'enlaces' => array( 'Tarjetas de enlaces', 'Las tarjetas salen del menú elegido. Cámbielas en Apariencia → Menús.', array( 'Editar menús' => 'nav-menus.php' ) ) );
 }
 
 function uleam_guia_de( $contenido ) {

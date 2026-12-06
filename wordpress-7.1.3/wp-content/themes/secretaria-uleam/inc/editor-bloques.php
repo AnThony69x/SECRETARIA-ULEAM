@@ -21,12 +21,33 @@ add_action( 'init', function () {
 		'attributes'      => array( 'codigo' => array( 'type' => 'string', 'default' => '' ) ),
 		'render_callback' => function ( $a ) {
 			$re = '/^\s*\[(' . implode( '|', array_keys( ULEAM_AUTOMATICOS ) ) . ')\b[^\[\]]*\]\s*$/';
-			return preg_match( $re, $a['codigo'] ?? '' ) ? do_shortcode( trim( $a['codigo'] ) ) : '';
+			if ( ! preg_match( $re, $a['codigo'] ?? '' ) ) {
+				return '';
+			}
+			$html = do_shortcode( trim( $a['codigo'] ) );
+			return false !== strpos( $html, 'docs-todo' ) ? uleam_vista_documentos( $html ) : $html;
 		},
 	) );
 } );
 
 add_filter( 'block_categories_all', fn( $c ) => array_merge( array( array( 'slug' => 'uleam', 'title' => 'Secciones ULEAM' ) ), $c ) );
+
+// En la web la lista de documentos la dibuja JavaScript; el editor no lo ejecuta. Aquí se escribe la primera sección con sus
+// filas (ya vienen en data-ini) para que el administrador vea los archivos subidos igual que el visitante.
+function uleam_vista_documentos( $html ) {
+	$n = 0;
+	return preg_replace_callback( '#(<section class="doc-seccion"[^>]*>)(.*?)<ul class="doc-filas"></ul>#s', function ( $m ) use ( &$n ) {
+		preg_match( '/data-ini="([^"]*)"/', $m[1], $i );
+		$filas = json_decode( html_entity_decode( $i[1] ?? '[]' ), true ) ?: array();
+		$li    = '';
+		foreach ( $filas as $f ) {
+			$li .= '<li class="doc-fila">' . doc_arch( $f['u'] ?? '' ) . '<span class="doc-t"><span>' . esc_html( $f['ti'] ?? '' ) . '</span><small>' . esc_html( $f['g'] ?? '' ) . '</small></span>'
+				. '<span class="doc-acciones"><a class="btn pq doc-ver">' . uleam_icon( 'eye' ) . '<span>Ver</span></a><a class="btn azul pq doc-bajar">' . uleam_icon( 'download' ) . '<span>Descargar</span></a></span></li>';
+		}
+		$li = $li ?: '<li class="doc-fila"><span class="doc-t"><span>Aún no hay documentos en esta sección.</span></span></li>';
+		return ( $n++ ? $m[1] : str_replace( ' hidden', '', $m[1] ) ) . $m[2] . '<ul class="doc-filas">' . $li . '</ul>'; // solo la primera sección a la vista
+	}, $html );
+}
 
 function uleam_opciones( $lista, $valor, $nombre ) {
 	return array_values( array_map( fn( $x ) => array( 'value' => $x->$valor, 'label' => html_entity_decode( $x->$nombre ) ), is_array( $lista ) ? $lista : array() ) );

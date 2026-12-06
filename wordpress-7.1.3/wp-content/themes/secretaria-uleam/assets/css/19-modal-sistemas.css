@@ -11,7 +11,11 @@
 .sis-modal .enlaces{margin-top:var(--e2)}
 @media(min-width:861px){.sis-modal .enlaces{grid-template-columns:repeat(3,1fr)}} /* los tres principales en una fila */
 .sis-recoge:not(.con-extra) .enlace-extra{display:none}
-.sis-mas{margin-top:var(--e2)}
+.sis-pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin:var(--e2) 0 0;padding-top:var(--e2);border-top:1px solid var(--linea)}
+.sis-mas{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1px dashed var(--azul-claro);border-radius:10px;background:var(--azul-cl);color:var(--azul);font:600 14px var(--font-uleam);cursor:pointer}
+.sis-mas:hover{background:var(--azul-cl-2)}
+.sis-pagina{margin-left:auto;color:var(--azul);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){.sis-pie{flex-direction:column;align-items:stretch}.sis-mas{justify-content:center}.sis-pagina{margin:0;text-align:center}}
 .sis-cerrar{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid var(--linea);background:#fff;color:var(--azul);display:grid;place-items:center}
 .sis-cerrar:hover{background:var(--azul);color:#fff}
 .sis-cerrar:focus-visible{outline:3px solid var(--azul-claro);outline-offset:2px}
